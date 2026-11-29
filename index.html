@@ -18,7 +18,9 @@
          🧭 FLOATING STAGE NAV (Zero-Text Botanical Dots)
          ============================================= -->
     <nav class="stage-nav" aria-label="Stages">
-        <button class="stage-nav-dot active" data-target="vocab-stage" aria-label="Vocabulary Stage"></button>
+        <button class="stage-nav-dot active" data-target="story-primer" aria-label="Story Preview"></button>
+        <button class="stage-nav-dot" data-target="vocab-stage" aria-label="Vocabulary Stage"></button>
+        <button class="stage-nav-dot" data-target="story-stage" aria-label="Story Player"></button>
         <button class="stage-nav-dot" data-target="listening-test" aria-label="Listening Test"></button>
         <button class="stage-nav-dot" data-target="pronunciation-test" aria-label="Pronunciation Test"></button>
         <button class="stage-nav-dot" data-target="test-review-wrapper" aria-label="Review Stage"></button>
@@ -26,15 +28,32 @@
     </nav>
 
     <!-- =============================================
-         📖 STORY STAGE
+         🌫️ STORY PREVIEW (veiled teaser carousel)
          ============================================= -->
-    <div id="story-stage" class="lesson-stage">
+    <div id="story-primer" class="lesson-stage">
+        <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
+            <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+            </li>
+            <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                <button class="carousel-play-btn" aria-label="Play scene teaser">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
+                    </svg>
+                </button>
+            </li>
+            <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+            </li>
+        </ul><!-- /#story-preview-carousel -->
 
-    </div>
-
-    <div id="story-primer" class="lesson-stage"><!-- story preview -->
-
-    </div>
+        <button class="lesson-next-btn stage-corner-next-btn story-primer-next-btn" data-next-stage="vocab-stage" aria-label="Next step" aria-disabled="true" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+        </button>
+    </div><!-- /#story-primer -->
 
     <!-- =============================================
          🌿 VOCAB STAGE
@@ -160,13 +179,46 @@
 
         </div><!-- /#breakdown-wrapper -->
 
-        <button class="lesson-next-btn vocab-next-btn" data-next-stage="listening-test" aria-label="Next step" aria-disabled="true" disabled>
+        <button class="lesson-next-btn vocab-next-btn" data-next-stage="story-stage" aria-label="Next step" aria-disabled="true" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
         </button>
 
     </div><!-- /#vocab-stage -->
+
+    <!-- =============================================
+         📖 STORY PLAYER (clear scenes + sentence audio)
+         ============================================= -->
+    <div id="story-stage" class="lesson-stage">
+        <ul id="story-player-carousel" class="story-carousel story-player-carousel" aria-label="Story scenes">
+            <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+            </li>
+            <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                <button class="carousel-play-btn" aria-label="Replay scene">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
+                    </svg>
+                </button>
+            </li>
+            <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
+                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+            </li>
+        </ul><!-- /#story-player-carousel -->
+
+        <!-- One dot per sentence: lights up while spoken, tap to replay -->
+        <ul id="story-sentence-track" class="story-sentence-track" aria-label="Scene sentences">
+            <!-- Items injected by script.js -->
+        </ul>
+
+        <button class="lesson-next-btn stage-corner-next-btn story-next-btn" data-next-stage="listening-test" aria-label="Next step" aria-disabled="true" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+        </button>
+    </div><!-- /#story-stage -->
 
     <!-- =============================================
          📝 ASSESSMENT STAGE

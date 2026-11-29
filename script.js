@@ -100,6 +100,56 @@ const FALLBACK_ITEMS = [
 ];
 
 /* ============================================================
+   1b. BUILT-IN FALLBACK STORY (stories/cat/story_1.md)
+   Mirrors story_data.json so the story still works when the page
+   is opened from disk (file://) and fetch() is blocked.
+   Sentence text is NEVER rendered — it only feeds speech synthesis
+   until recorded sentence clips (audio_url) exist.
+   ============================================================ */
+const FALLBACK_STORY = {
+  story_id: 'cat_story_1',
+  narration: { lang: 'en-US', rate: 0.95 },
+  scenes: [
+    { id: 'wake',   visual_url: null,                      placeholder_id: 'sun',  teaser_audio_url: null,
+      sentences: ['I wake up.', 'I see the sun.'] },
+    { id: 'hungry', visual_url: null,                      placeholder_id: 'food', teaser_audio_url: null,
+      sentences: ['I am hungry.', 'I look for food.'] },
+    { id: 'walk',   visual_url: 'images/visuals/walk.gif', placeholder_id: 'walk', teaser_audio_url: 'audio/walk.mp3',
+      sentences: ['I walk.', 'I walk.', 'I walk.'] },
+    { id: 'tree',   visual_url: 'images/visuals/tree.jpg', placeholder_id: 'tree', teaser_audio_url: 'audio/tree.mp3',
+      sentences: ['I see a tree.', 'Food is under the tree.'] },
+    { id: 'cat',    visual_url: 'images/visuals/cat.jpg',  placeholder_id: 'cat',  teaser_audio_url: 'audio/cat.mp3',
+      sentences: ['I see a cat.', 'The cat is big.', 'The cat sees me.', 'The cat is angry.'] },
+    { id: 'fight',  visual_url: 'images/visuals/jump.gif', placeholder_id: 'jump', teaser_audio_url: null,
+      sentences: ['The cat bites.', 'I bite.', 'The cat scratches.', 'I scratch.', 'The cat runs.'] },
+    { id: 'eat',    visual_url: null,                      placeholder_id: 'food', teaser_audio_url: null,
+      sentences: ['I walk to the food.', 'I eat the food.', 'I am full.', 'I am tired.'] },
+    { id: 'sleep',  visual_url: null,                      placeholder_id: 'bush', teaser_audio_url: null,
+      sentences: ['I see a bush.', 'I walk to the bush.', 'I lie down.', 'I close my eyes.', 'I sleep.'] }
+  ]
+};
+
+/* Accepts sentences as plain strings (fallback) or objects (story_data.json). */
+function normalizeStory(data) {
+  if (!data || !Array.isArray(data.scenes) || data.scenes.length === 0) return null;
+  return {
+    id: data.story_id || 'story',
+    narration: { lang: 'en-US', rate: 0.95, ...(data.narration || {}) },
+    scenes: data.scenes.map((scene, sceneIdx) => ({
+      id: scene.id || `scene_${sceneIdx + 1}`,
+      visual_url: scene.visual_url || null,
+      placeholder_id: scene.placeholder_id || scene.id,
+      teaser_audio_url: scene.teaser_audio_url || null,
+      sentences: (scene.sentences || []).map((sentence, sentenceIdx) => (
+        typeof sentence === 'string'
+          ? { id: `${scene.id}_${sentenceIdx + 1}`, text: sentence, audio_url: null }
+          : { id: sentence.id, text: sentence.text || '', audio_url: sentence.audio_url || null }
+      ))
+    }))
+  };
+}
+
+/* ============================================================
    2. STATE
    ============================================================ */
 let VOCAB          = FALLBACK_ITEMS;
@@ -114,11 +164,21 @@ const userRecordings   = {};
 // Cached target peak data: { [audioUrl]: peaks }
 const targetWaveforms  = {};
 
+// Story preview + story player
+let STORY                 = normalizeStory(FALLBACK_STORY);
+let previewIndex          = 0;
+let storyIndex            = 0;
+let storyClip             = null; // sentence clip currently narrating
+let storyNarrationToken   = 0;    // bumped to cancel an in-flight narration
+const previewedScenes     = new Set();
+const viewedStoryScenes   = new Set();
+
 /* ============================================================
    3. AUDIO PLAYBACK (Single audio bus, graceful error catch)
    ============================================================ */
 function playAudio(url) {
   if (!url) return;
+  stopStoryNarration(); // any other sound interrupts the story narrator
 
   if (currentAudio) {
     currentAudio.pause();
@@ -156,6 +216,16 @@ function getPlaceholderSVG(id) {
   }
   if (id === 'tree') {
     return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="${bg}"/><rect x="90" y="118" width="20" height="52" rx="4" fill="${terracotta}"/><circle cx="100" cy="80" r="42" fill="${green}"/><circle cx="78" cy="94" r="28" fill="${moss}"/><circle cx="122" cy="94" r="28" fill="${moss}"/></svg>`;
+  }
+  /* Story scenes without photos yet */
+  if (id === 'sun') {
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="${bg}"/><g stroke="${ochre}" stroke-width="8" stroke-linecap="round"><line x1="100" y1="22" x2="100" y2="42"/><line x1="46" y1="48" x2="60" y2="62"/><line x1="154" y1="48" x2="140" y2="62"/><line x1="24" y1="104" x2="44" y2="104"/><line x1="176" y1="104" x2="156" y2="104"/></g><circle cx="100" cy="106" r="40" fill="${ochre}"/><ellipse cx="100" cy="196" rx="130" ry="58" fill="${green}"/><ellipse cx="40" cy="186" rx="70" ry="38" fill="${moss}"/></svg>`;
+  }
+  if (id === 'food') {
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="${bg}"/><circle cx="78" cy="96" r="18" fill="${terracotta}"/><circle cx="108" cy="86" r="18" fill="${moss}"/><circle cx="132" cy="102" r="16" fill="${ochre}"/><circle cx="96" cy="112" r="16" fill="${ochre}"/><path d="M36 110 H164 A64 52 0 0 1 36 110 Z" fill="${green}"/><rect x="30" y="104" width="140" height="12" rx="6" fill="${green}"/></svg>`;
+  }
+  if (id === 'bush') {
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="${bg}"/><path d="M150 30 A26 26 0 1 0 172 66 A20 20 0 1 1 150 30 Z" fill="${ochre}"/><circle cx="62" cy="130" r="38" fill="${green}"/><circle cx="104" cy="112" r="44" fill="${moss}"/><circle cx="144" cy="134" r="36" fill="${green}"/><rect x="20" y="146" width="160" height="34" rx="17" fill="${green}"/></svg>`;
   }
   return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="${bg}"/><circle cx="100" cy="100" r="36" fill="${green}" opacity="0.3"/></svg>`;
 }
@@ -206,8 +276,22 @@ const pronIndicator          = document.querySelector('#pronunciation-progress-c
 const hearingResults         = [];
 const pronunciationScores    = [];
 const exploredWords           = new Set();
-const lessonStageIds          = ['vocab-stage', 'listening-test', 'pronunciation-test', 'test-review-wrapper', 'diagnostic-stage'];
+// 7-step Level 0 flow (see design_bible/curriculum_flow.md)
+const lessonStageIds          = ['story-primer', 'vocab-stage', 'story-stage', 'listening-test', 'pronunciation-test', 'test-review-wrapper', 'diagnostic-stage'];
 const lessonStages            = lessonStageIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+/* Story Preview & Story Player DOM */
+const previewCarousel          = document.getElementById('story-preview-carousel');
+const previewCards             = previewCarousel ? Array.from(previewCarousel.querySelectorAll('.carousel-card')) : [];
+const previewPlayBtn           = previewCarousel?.querySelector('.carousel-play-btn');
+const primerNextBtn            = document.querySelector('.story-primer-next-btn');
+const storyStage               = document.getElementById('story-stage');
+const storyCarousel            = document.getElementById('story-player-carousel');
+const storyCards               = storyCarousel ? Array.from(storyCarousel.querySelectorAll('.carousel-card')) : [];
+const storyPlayBtn             = storyCarousel?.querySelector('.carousel-play-btn');
+const storySentenceTrack       = document.getElementById('story-sentence-track');
+const storyNextBtn             = document.querySelector('.story-next-btn');
+
 const vocabNextBtn             = document.querySelector('.vocab-next-btn');
 const reviewNextBtn            = document.querySelector('.review-next-btn');
 const diagnosticRestartBtn     = document.querySelector('.diagnostic-restart-btn');
@@ -875,21 +959,41 @@ function setProgress(fill, indicator, score) {
 }
 
 function updateStageDots() {
-  stageNavDots.forEach((dot, index) => {
-    dot.classList.toggle('active', index === currentStageIdx);
-    dot.classList.toggle('completed', index < currentStageIdx);
+  stageNavDots.forEach((dot) => {
+    // Match by data-target so dot order in index.html can't drift from the flow
+    const dotIdx = lessonStageIds.indexOf(dot.dataset.target);
+    dot.classList.toggle('active', dotIdx === currentStageIdx);
+    dot.classList.toggle('completed', dotIdx >= 0 && dotIdx < currentStageIdx);
+    dot.setAttribute('aria-current', dotIdx === currentStageIdx ? 'step' : 'false');
   });
+}
+
+function unlockNextButton(btn) {
+  if (!btn) return;
+  btn.disabled = false;
+  btn.setAttribute('aria-disabled', 'false');
+  btn.classList.add('unlocked');
+}
+
+function lockNextButton(btn) {
+  if (!btn) return;
+  btn.disabled = true;
+  btn.setAttribute('aria-disabled', 'true');
+  btn.classList.remove('unlocked');
 }
 
 function goToStage(stageId) {
   const nextIndex = lessonStageIds.indexOf(stageId);
   if (nextIndex < 0) return;
+  stopStoryNarration();
   currentStageIdx = nextIndex;
   lessonStages.forEach((stage) => stage.classList.toggle('flow-active', stage.id === stageId));
   if (stageId === 'test-review-wrapper') reviewNextBtn?.classList.add('unlocked');
   if (stageId === 'diagnostic-stage') diagnosticRestartBtn?.classList.add('unlocked');
   updateStageDots();
 
+  if (stageId === 'story-primer') renderStoryPreview();
+  if (stageId === 'story-stage') showStoryScene(storyIndex);
   if (stageId === 'listening-test') startListeningRound();
   if (stageId === 'pronunciation-test') startPronunciationRound();
   if (stageId === 'diagnostic-stage') startDiagnosticOverview();
@@ -899,11 +1003,7 @@ function goToStage(stageId) {
 function markWordExplored(wordId) {
   if (!wordId) return;
   exploredWords.add(wordId);
-  if (exploredWords.size >= 3 && vocabNextBtn) {
-    vocabNextBtn.disabled = false;
-    vocabNextBtn.setAttribute('aria-disabled', 'false');
-    vocabNextBtn.classList.add('unlocked');
-  }
+  if (exploredWords.size >= 3) unlockNextButton(vocabNextBtn);
 }
 
 function startListeningRound() {
@@ -1039,11 +1139,13 @@ function restartLessonFlow() {
   listeningTrialsCompleted = 0;
   pronunciationTrialsCompleted = 0;
   activeIndex = 0;
-  vocabNextBtn?.classList.remove('unlocked');
-  if (vocabNextBtn) {
-    vocabNextBtn.disabled = true;
-    vocabNextBtn.setAttribute('aria-disabled', 'true');
-  }
+  previewIndex = 0;
+  storyIndex = 0;
+  previewedScenes.clear();
+  viewedStoryScenes.clear();
+  lockNextButton(primerNextBtn);
+  lockNextButton(vocabNextBtn);
+  lockNextButton(storyNextBtn);
   reviewNextBtn?.classList.remove('unlocked');
   diagnosticRestartBtn?.classList.remove('unlocked');
   renderCarousel();
@@ -1055,7 +1157,7 @@ function restartLessonFlow() {
   if (pronSideFill) pronSideFill.style.height = '0%';
   updateReviewBadge(false);
   updateActiveWordPronunciation();
-  goToStage('vocab-stage');
+  goToStage('story-primer');
 }
 
 function attachPronunciationAndReviewListeners() {
@@ -1137,13 +1239,264 @@ function setupStageNav() {
       goToStage(dot.dataset.target);
     });
   });
-  vocabNextBtn?.addEventListener('click', () => goToStage('listening-test'));
+  primerNextBtn?.addEventListener('click', () => goToStage('vocab-stage'));
+  vocabNextBtn?.addEventListener('click', () => goToStage('story-stage'));
+  storyNextBtn?.addEventListener('click', () => goToStage('listening-test'));
   reviewNextBtn?.addEventListener('click', () => goToStage('diagnostic-stage'));
   diagnosticRestartBtn?.addEventListener('click', restartLessonFlow);
   document.body.classList.add('guided-flow');
-  lessonStages.forEach((stage) => stage.classList.toggle('flow-active', stage.id === 'vocab-stage'));
+  // No auto-narration on load: browsers block audio before the first tap.
+  lessonStages.forEach((stage) => stage.classList.toggle('flow-active', stage.id === lessonStageIds[0]));
   currentStageIdx = 0;
   updateStageDots();
+}
+
+/* ============================================================
+   13b. STORY PREVIEW (#story-primer) & STORY PLAYER (#story-stage)
+   ============================================================ */
+const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+function setSceneImage(img, scene) {
+  if (!img || !scene) return;
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = getPlaceholderSVG(scene.placeholder_id);
+  };
+  img.src = scene.visual_url || getPlaceholderSVG(scene.placeholder_id);
+}
+
+/* Shared 3-card layout. `wrap` loops (preview); otherwise the story is linear
+   and the missing neighbour slot is left empty. */
+function renderSceneCarousel(cardEls, index, wrap) {
+  const total = STORY.scenes.length;
+  [[cardEls[0], index - 1, 'prev'], [cardEls[1], index, 'active'], [cardEls[2], index + 1, 'next']]
+    .forEach(([el, rawIdx, slot]) => {
+      if (!el) return;
+      const sceneIdx = wrap ? (rawIdx + total) % total : rawIdx;
+      const scene = STORY.scenes[sceneIdx];
+      el.className = `carousel-card ${slot}${scene ? '' : ' empty'}`;
+      el.tabIndex = scene ? 0 : -1;
+      if (scene) {
+        el.dataset.index = sceneIdx;
+        setSceneImage(el.querySelector('.carousel-pic'), scene);
+      }
+    });
+}
+
+/* ── Narration: recorded clip first, speech synthesis as fallback ── */
+function stopStoryNarration() {
+  storyNarrationToken += 1;
+  if (storyClip) {
+    storyClip.pause();
+    storyClip = null;
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  storyStage?.classList.remove('narrating');
+  storySentenceTrack?.querySelectorAll('.speaking').forEach((dot) => dot.classList.remove('speaking'));
+}
+
+// The browser's default voice is often an old robotic one (e.g. Windows
+// "David"/"Zira"). Prefer the neural/natural voices the browser ships.
+let narrationVoice = null;
+const NARRATION_VOICE_PREFS = [/natural/i, /online/i, /google/i, /neural/i, /premium|enhanced/i, /samantha|aria|jenny|guy/i];
+
+function pickNarrationVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const lang = (STORY.narration.lang || 'en-US').toLowerCase();
+  const base = lang.split('-')[0];
+  const voices = window.speechSynthesis.getVoices();
+  const exact = voices.filter((v) => v.lang.toLowerCase().replace('_', '-') === lang);
+  const sameBase = voices.filter((v) => v.lang.toLowerCase().startsWith(base));
+  const pool = exact.length ? exact : sameBase;
+  if (!pool.length) return;
+  for (const pref of NARRATION_VOICE_PREFS) {
+    const match = pool.find((v) => pref.test(v.name));
+    if (match) { narrationVoice = match; return; }
+  }
+  narrationVoice = pool.find((v) => v.default) || pool[0];
+}
+
+if ('speechSynthesis' in window) {
+  pickNarrationVoice();
+  // Voices load asynchronously in Chrome/Edge.
+  window.speechSynthesis.addEventListener?.('voiceschanged', pickNarrationVoice);
+}
+
+function speakSentence(text) {
+  return new Promise((resolve) => {
+    if (!text || !('speechSynthesis' in window)) { resolve(); return; }
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (!narrationVoice) pickNarrationVoice();
+    if (narrationVoice) utterance.voice = narrationVoice;
+    utterance.lang = narrationVoice?.lang || STORY.narration.lang;
+    utterance.rate = STORY.narration.rate;
+    // Some browsers never fire onend; don't let the story stall.
+    const safety = window.setTimeout(resolve, 2500 + text.length * 120);
+    const done = () => { window.clearTimeout(safety); resolve(); };
+    utterance.onend = done;
+    utterance.onerror = done;
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+function playSentenceClip(sentence) {
+  if (!sentence) return Promise.resolve();
+  if (!sentence.audio_url) return speakSentence(sentence.text);
+  return new Promise((resolve) => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    const clip = new Audio(sentence.audio_url);
+    currentAudio = clip;
+    storyClip = clip;
+    let settled = false;
+    const finish = (useSpeech) => {
+      if (settled) return;
+      settled = true;
+      if (useSpeech) speakSentence(sentence.text).then(resolve);
+      else resolve();
+    };
+    clip.addEventListener('ended', () => finish(false), { once: true });
+    clip.addEventListener('error', () => finish(true), { once: true });
+    clip.play().catch(() => finish(true));
+  });
+}
+
+/* Plays a scene's sentences in order (or just one), lighting each dot. */
+async function narrateScene(sceneIdx, fromSentence = 0, onlyOne = false) {
+  stopStoryNarration();
+  const token = storyNarrationToken;
+  const scene = STORY.scenes[sceneIdx];
+  if (!scene || scene.sentences.length === 0) return;
+  const dots = storySentenceTrack ? Array.from(storySentenceTrack.children) : [];
+  const last = onlyOne ? fromSentence : scene.sentences.length - 1;
+  storyStage?.classList.add('narrating');
+
+  for (let i = fromSentence; i <= last; i += 1) {
+    if (token !== storyNarrationToken) return;
+    dots.forEach((dot, dotIdx) => dot.classList.toggle('speaking', dotIdx === i));
+    await playSentenceClip(scene.sentences[i]);
+    if (token !== storyNarrationToken) return;
+    dots[i]?.classList.remove('speaking');
+    dots[i]?.classList.add('heard');
+    if (i < last) await wait(300);
+  }
+  if (token === storyNarrationToken) storyStage?.classList.remove('narrating');
+}
+
+/* ── Story Preview: veiled cards, unlock after 3 distinct scenes ── */
+function renderStoryPreview() {
+  renderSceneCarousel(previewCards, previewIndex, true);
+}
+
+function markScenePreviewed(sceneIdx) {
+  previewedScenes.add(sceneIdx);
+  if (previewedScenes.size >= 3) unlockNextButton(primerNextBtn);
+}
+
+function playSceneTeaser(sceneIdx) {
+  const scene = STORY.scenes[sceneIdx];
+  if (!scene) return;
+  markScenePreviewed(sceneIdx);
+  if (scene.teaser_audio_url) {
+    playAudio(scene.teaser_audio_url);
+    return;
+  }
+  // No teaser clip yet: whisper the scene's first sentence only.
+  stopStoryNarration();
+  playSentenceClip(scene.sentences[0]);
+}
+
+function rotatePreview(newIndex) {
+  const total = STORY.scenes.length;
+  previewIndex = (newIndex + total) % total;
+  renderStoryPreview();
+  playSceneTeaser(previewIndex);
+}
+
+/* ── Story Player: clear scenes, linear, unlock after every scene ── */
+function renderSentenceTrack() {
+  if (!storySentenceTrack) return;
+  const scene = STORY.scenes[storyIndex];
+  storySentenceTrack.innerHTML = '';
+  (scene?.sentences || []).forEach((sentence, sentenceIdx) => {
+    const li = document.createElement('li');
+    li.className = 'story-sentence-dot';
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-label', 'Play sentence');
+    li.dataset.sentenceIndex = sentenceIdx;
+    storySentenceTrack.appendChild(li);
+  });
+}
+
+function showStoryScene(sceneIdx, narrate = true) {
+  storyIndex = Math.max(0, Math.min(STORY.scenes.length - 1, sceneIdx));
+  renderSceneCarousel(storyCards, storyIndex, false);
+  renderSentenceTrack();
+  viewedStoryScenes.add(storyIndex);
+  if (viewedStoryScenes.size >= STORY.scenes.length) unlockNextButton(storyNextBtn);
+  if (narrate) narrateScene(storyIndex);
+}
+
+function attachSceneCarouselListeners(carouselEl, playBtnEl, onStep, onPlay) {
+  if (!carouselEl) return;
+  carouselEl.addEventListener('click', (e) => {
+    if (e.target.closest('.carousel-play-btn')) return;
+    const card = e.target.closest('.carousel-card');
+    if (!card || card.classList.contains('empty')) return;
+    if (card.classList.contains('prev')) onStep(-1);
+    if (card.classList.contains('next')) onStep(1);
+  });
+  carouselEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') onStep(-1);
+    if (e.key === 'ArrowRight') onStep(1);
+    if (e.key === 'Enter' || e.key === ' ') {
+      const card = e.target.closest('.carousel-card');
+      if (!card || card.classList.contains('empty')) return;
+      e.preventDefault();
+      if (card.classList.contains('prev')) onStep(-1);
+      else if (card.classList.contains('next')) onStep(1);
+      else onPlay();
+    }
+  });
+  playBtnEl?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playBtnEl.classList.add('playing');
+    setTimeout(() => playBtnEl.classList.remove('playing'), 900);
+    onPlay();
+  });
+}
+
+function setupStoryStages() {
+  attachSceneCarouselListeners(
+    previewCarousel, previewPlayBtn,
+    (step) => rotatePreview(previewIndex + step),
+    () => playSceneTeaser(previewIndex)
+  );
+
+  attachSceneCarouselListeners(
+    storyCarousel, storyPlayBtn,
+    (step) => {
+      const target = storyIndex + step;
+      if (target >= 0 && target < STORY.scenes.length) showStoryScene(target);
+    },
+    () => narrateScene(storyIndex)
+  );
+
+  const replaySentence = (e) => {
+    const dot = e.target.closest('.story-sentence-dot');
+    if (!dot) return;
+    narrateScene(storyIndex, Number(dot.dataset.sentenceIndex), true);
+  };
+  storySentenceTrack?.addEventListener('click', replaySentence);
+  storySentenceTrack?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); replaySentence(e); }
+  });
+
+  renderStoryPreview();
+  showStoryScene(0, false);
 }
 
 /* ============================================================
@@ -1157,7 +1510,23 @@ function init() {
   updateActiveWordPronunciation();
   attachPronunciationAndReviewListeners();
   setupListeningTest();
+  setupStoryStages();
   setupStageNav();
+
+  fetch('./story_data.json')
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then((data) => {
+      const story = normalizeStory(data);
+      if (!story) throw new Error('no scenes');
+      STORY = story;
+      renderStoryPreview();
+      // Re-render without narrating; the player narrates when it opens.
+      showStoryScene(Math.min(storyIndex, STORY.scenes.length - 1), lessonStageIds[currentStageIdx] === 'story-stage');
+    })
+    .catch((err) => console.warn('story_data.json unavailable; using built-in story:', err));
 
   fetch('./assessment_data.json')
     .then((res) => {
