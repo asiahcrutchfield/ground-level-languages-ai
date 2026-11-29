@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "story_id": "cat_story_1",
+  "source_text": "stories/cat/story_1.md",
+  "narration": {
+    "lang": "en-US",
+    "rate": 0.95,
+    "note": "Sentence text is never shown on screen. It is only spoken by the browser's speech synthesis when a sentence has no recorded audio_url yet."
+  },
+  "scenes": [
+    {
+      "id": "wake",
+      "visual_url": null,
+      "placeholder_id": "sun",
+      "teaser_audio_url": null,
+      "sentences": [
+        { "id": "wake_1", "text": "I wake up.", "audio_url": null },
+        { "id": "wake_2", "text": "I see the sun.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "hungry",
+      "visual_url": null,
+      "placeholder_id": "food",
+      "teaser_audio_url": null,
+      "sentences": [
+        { "id": "hungry_1", "text": "I am hungry.", "audio_url": null },
+        { "id": "hungry_2", "text": "I look for food.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "walk",
+      "visual_url": "images/visuals/walk.gif",
+      "placeholder_id": "walk",
+      "teaser_audio_url": "audio/walk.mp3",
+      "sentences": [
+        { "id": "walk_1", "text": "I walk.", "audio_url": null },
+        { "id": "walk_2", "text": "I walk.", "audio_url": null },
+        { "id": "walk_3", "text": "I walk.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "tree",
+      "visual_url": "images/visuals/tree.jpg",
+      "placeholder_id": "tree",
+      "teaser_audio_url": "audio/tree.mp3",
+      "sentences": [
+        { "id": "tree_1", "text": "I see a tree.", "audio_url": null },
+        { "id": "tree_2", "text": "Food is under the tree.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "cat",
+      "visual_url": "images/visuals/cat.jpg",
+      "placeholder_id": "cat",
+      "teaser_audio_url": "audio/cat.mp3",
+      "sentences": [
+        { "id": "cat_1", "text": "I see a cat.", "audio_url": null },
+        { "id": "cat_2", "text": "The cat is big.", "audio_url": null },
+        { "id": "cat_3", "text": "The cat sees me.", "audio_url": null },
+        { "id": "cat_4", "text": "The cat is angry.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "fight",
+      "visual_url": "images/visuals/jump.gif",
+      "placeholder_id": "jump",
+      "teaser_audio_url": null,
+      "sentences": [
+        { "id": "fight_1", "text": "The cat bites.", "audio_url": null },
+        { "id": "fight_2", "text": "I bite.", "audio_url": null },
+        { "id": "fight_3", "text": "The cat scratches.", "audio_url": null },
+        { "id": "fight_4", "text": "I scratch.", "audio_url": null },
+        { "id": "fight_5", "text": "The cat runs.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "eat",
+      "visual_url": null,
+      "placeholder_id": "food",
+      "teaser_audio_url": null,
+      "sentences": [
+        { "id": "eat_1", "text": "I walk to the food.", "audio_url": null },
+        { "id": "eat_2", "text": "I eat the food.", "audio_url": null },
+        { "id": "eat_3", "text": "I am full.", "audio_url": null },
+        { "id": "eat_4", "text": "I am tired.", "audio_url": null }
+      ]
+    },
+    {
+      "id": "sleep",
+      "visual_url": null,
+      "placeholder_id": "bush",
+      "teaser_audio_url": null,
+      "sentences": [
+        { "id": "sleep_1", "text": "I see a bush.", "audio_url": null },
+        { "id": "sleep_2", "text": "I walk to the bush.", "audio_url": null },
+        { "id": "sleep_3", "text": "I lie down.", "audio_url": null },
+        { "id": "sleep_4", "text": "I close my eyes.", "audio_url": null },
+        { "id": "sleep_5", "text": "I sleep.", "audio_url": null }
+      ]
+    }
+  ]
+}
