@@ -21,7 +21,7 @@
          🔠🀄 LANGUAGE SELECTION 
          ============================================= -->
     <div id="language-selection">
-        
+
     </div>
     
     <!-- =============================================
@@ -41,22 +41,27 @@
          🌫️ STORY PREVIEW (veiled teaser carousel)
          ============================================= -->
     <div id="story-primer" class="lesson-stage">
-        <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
-            <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
-                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-            </li>
-            <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
-                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                <button class="carousel-play-btn" aria-label="Play scene teaser">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
-                    </svg>
-                </button>
-            </li>
-            <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
-                <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-            </li>
-        </ul><!-- /#story-preview-carousel -->
+        <div id="lake-wrapper">
+            <div id="lake-decorations-container"> 
+                <!-- decorations like lilypads go here -->
+            </div>
+            <div id="obscured-story-lake" class="primer-lake story-lake"> <!-- the layer that obscures the cards -->
+            </div>
+                <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
+                    <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
+                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                    </li>
+                    <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
+                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                        <!-- the primer shouldn't play audio -->
+                    </li>
+                    <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
+                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                    </li>
+                </ul><!-- /#story-preview-carousel -->
+            <div id="story-primer-lake" class="primer-lake story-lake">
+            </div>
+        </div>
 
         <button class="lesson-next-btn stage-corner-next-btn story-primer-next-btn" data-next-stage="vocab-stage" aria-label="Next step" aria-disabled="true" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
