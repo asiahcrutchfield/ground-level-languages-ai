@@ -47,9 +47,32 @@
     <!-- =============================================
          🔠🀄 LANGUAGE SELECTION (user can select language. Update #3 will only have English)
          ============================================= -->
-    <div id="language-selection">
-
-    </div>
+    <div id="language-selection-wrapper" class="lesson-stage">
+        <ul id="language-seed-tray" class="language-selection lang-select-area">
+            <!-- seeds will be in an arc shape over the mound. If there is only one
+             seed then it will be centered above the mound.-->
+            <template class="language-seed-template">
+                <li class="language-seed-soundwave">
+                    <!-- the language seed wrapper will play a soundwave animation
+                    when selected and play an audio file of the selected language -->
+                    <div class="language-seed-wrapper" data-lang="en" aria-label="English">
+                        <!-- language seed will pulse for the duration of the soundwave
+                        animation -->
+                        <img class="language-seed-img">  <!-- this will be either an image of a seed or an svg -->
+                        <!-- the seed will have a label after the audio plays to show the
+                        name of the language. I think this will be the only place
+                        before level 0 where text will be allowed. -->
+                        <div class="language-seed-label" aria-hidden="true">
+                            <!-- language name will be displayed here -->
+                        </div>
+                    </div>
+                </li>
+            </template>
+        </ul>
+        <div id="planting-area" class="lang-select-area">
+            <!-- img or svg of a soil mound -->
+        </div>
+    </div><!-- /#language-selection-wrapper -->
     
     <!-- =============================================
          🧭 FLOATING STAGE NAV (Zero-Text Botanical Dots)
