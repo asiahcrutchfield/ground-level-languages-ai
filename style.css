@@ -58,9 +58,9 @@ body {
   scroll-snap-type: y mandatory;
 }
 
-/* NO text anywhere — belt-and-suspenders */
-span:not([aria-hidden]),
-p, h1, h2, h3, label {
+/* Zero-text enforcement with strict single exception for .language-seed-label */
+p, h1, h2, h3, label,
+span:not(.language-seed-label):not([aria-hidden]) {
   display: none;
 }
 
@@ -114,34 +114,76 @@ button {
   box-shadow: 0 2px 8px rgba(42, 133, 168, 0.45);
 }
 
-/* ============================================================
-   VOCAB STAGE — full-screen shell
-   ============================================================ */
-#vocab-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 48px;
-  width: 100vw;
-  min-height: 100vh;
-  height: 100vh;
-  padding: 24px;
-  background: var(--bg);
-  scroll-snap-align: start;
-  position: relative;
-  box-sizing: border-box;
+.stage-nav-dot.completed {
+  background: var(--primary);
+  border-color: var(--alabaster);
+}
 
-  /* Garden-like layered green depth */
-  background-image:
-    radial-gradient(ellipse at 15% 15%, rgba(255,255,255,0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 85%, rgba(45,106,79,0.40) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 0%,  rgba(82,183,136,0.15) 0%, transparent 60%);
+.stage-nav-dot:not(.active):not(.completed) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(239, 236, 226, 0.58);
 }
 
 /* ============================================================
-   🖼️ PICTURE CAROUSEL
+   SHARED PRIMITIVES: CIRCULAR ACTION BUTTONS
+   Consolidated across:
+   - .carousel-play-btn
+   - .story-card-play-btn
+   - .story-scene-prev
+   - .story-scene-next
+   - .listening-question
+   - .record-btn
+   - .lesson-next-btn
+   - .listening-confirm-btn
+   - .results-badge
    ============================================================ */
+.circular-action-btn,
+.carousel-play-btn,
+.story-card-play-btn,
+.story-scene-prev,
+.story-scene-next,
+.listening-question,
+.listening-confirm-btn,
+.record-btn,
+.lesson-next-btn {
+  border-radius: var(--radius-circle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s, opacity 0.3s;
+}
+
+.circular-action-btn:hover,
+.carousel-play-btn:hover,
+.story-card-play-btn:hover,
+.story-scene-prev:not(:disabled):hover,
+.story-scene-next:not(:disabled):hover,
+.listening-question:hover,
+.record-btn:hover {
+  transform: scale(1.12);
+}
+
+.circular-action-btn:active,
+.carousel-play-btn:active,
+.story-card-play-btn:active,
+.story-scene-prev:not(:disabled):active,
+.story-scene-next:not(:disabled):active,
+.record-btn:active {
+  transform: scale(0.94);
+}
+
+/* ============================================================
+   SHARED PRIMITIVES: CAROUSEL CARDS & PICTURE FRAMES
+   Consolidated across:
+   - #picture-carousel (Vocab)
+   - #story-preview-carousel (Story Primer / Lake)
+   - #pond-reflection-carousel (Story Player / Pond)
+   ============================================================ */
+.story-carousel,
 #picture-carousel {
   position: relative;
   display: flex;
@@ -149,11 +191,9 @@ button {
   justify-content: center;
   width: 100%;
   height: 220px;
-  /* Overflow visible so side cards peek in */
   overflow: visible;
 }
 
-/* ── Carousel Card (shared) ── */
 .carousel-card {
   position: absolute;
   display: flex;
@@ -171,23 +211,19 @@ button {
   -webkit-user-select: none;
 }
 
-/* ── ACTIVE card ── */
 .carousel-card.active {
-  width:  220px;
+  width: 220px;
   height: 220px;
   transform: translateX(0) scale(1);
   opacity: 1;
   z-index: 3;
   border: 2.5px solid var(--primary);
   box-shadow: var(--shadow-active);
-  border-radius: var(--radius-card);
-  /* Relative so play-btn can be pinned */
   position: relative;
 }
 
-/* ── PREV card ── */
 .carousel-card.prev {
-  width:  170px;
+  width: 170px;
   height: 170px;
   transform: translateX(-170px) scale(0.86);
   opacity: 0.45;
@@ -196,9 +232,8 @@ button {
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
-/* ── NEXT card ── */
 .carousel-card.next {
-  width:  170px;
+  width: 170px;
   height: 170px;
   transform: translateX(170px) scale(0.86);
   opacity: 0.45;
@@ -207,62 +242,51 @@ button {
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
-/* ── Picture frame inside card ── */
+.carousel-card.empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .picture-frame {
   width: 100%;
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
   background: var(--card-bg);
+  position: relative;
 }
 
-.carousel-pic {
+.carousel-pic,
+.story-stage-pic {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  /* SVG data-URI fallback rendered by JS */
 }
 
-/* ── Play button — hidden by default, shown only on active ── */
+/* Play button on carousel active cards */
 .carousel-play-btn {
-  display: none; /* hidden on non-active cards */
+  display: none;
   position: absolute;
   bottom: 12px;
   right: 12px;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-circle);
   background: var(--primary);
-  align-items: center;
-  justify-content: center;
   box-shadow: var(--shadow-btn);
-  transition: transform 0.2s var(--ease), background 0.2s;
   z-index: 10;
-  flex-shrink: 0;
 }
 
 .carousel-card.active .carousel-play-btn {
-  display: flex; /* show ONLY on active */
-}
-
-.carousel-play-btn:hover {
-  transform: scale(1.12);
-  background: #235840;
-}
-
-.carousel-play-btn:active {
-  transform: scale(0.96);
+  display: flex;
 }
 
 .carousel-play-btn svg {
   width: 20px;
   height: 20px;
-  /* nudge play triangle to look optically centered */
   margin-left: 2px;
 }
 
-/* Ripple pulse when playing */
 .carousel-play-btn.playing::after {
   content: '';
   position: absolute;
@@ -278,8 +302,258 @@ button {
 }
 
 /* ============================================================
-   🔡 BREAKDOWN WRAPPER
+   CONSOLIDATED FULL-SCREEN STAGE RULES (.lesson-stage)
+   Merged stage visibility, geometry, canvas backgrounds, and
+   guided-flow transitions across all 9 stages.
    ============================================================ */
+.lesson-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  position: relative;
+  scroll-snap-align: start;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 15% 15%, rgba(255,255,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(45,106,79,0.40) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 0%,  rgba(82,183,136,0.15) 0%, transparent 60%);
+}
+
+body.guided-flow {
+  height: 100vh;
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+body.guided-flow #assessment-stage {
+  position: static;
+  width: auto;
+  height: 0;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+body.guided-flow .lesson-stage {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: none !important;
+  transform: translateY(12px);
+  scroll-snap-align: none;
+  transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+}
+
+body.guided-flow .lesson-stage.flow-active {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  display: flex !important;
+  transform: translateY(0);
+  transition-delay: 0s;
+  animation: lessonStageEnter .32s ease-out both;
+}
+
+body.guided-flow #test-review-wrapper.flow-active {
+  display: grid !important;
+}
+
+@keyframes lessonStageEnter {
+  from { opacity: .55; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   1. MAIN MENU (#main-menu)
+   ============================================================ */
+#main-menu {
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-container {
+  position: absolute;
+  top: 32px;
+  left: 40px;
+  z-index: 10;
+}
+
+.logo-img {
+  width: 84px;
+  height: auto;
+  display: block;
+}
+
+#main-menu-wrapper {
+  position: absolute;
+  right: 5vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 10;
+}
+
+#main-menu-wrapper .menu-item {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-circle);
+  background: var(--active-state);
+  border: 3px solid var(--alabaster);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+#main-menu-wrapper .menu-item:hover {
+  transform: scale(1.25);
+  box-shadow: 0 6px 18px rgba(42,133,168,0.5);
+}
+
+/* Depth layers */
+#main-menu .background,
+#main-menu .midground,
+#main-menu .foreground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#main-menu .foreground { z-index: 2; }
+#main-menu .midground { z-index: 1; }
+
+/* ============================================================
+   2. LANGUAGE SELECTION (#language-selection-wrapper)
+   ============================================================ */
+#language-selection-wrapper {
+  gap: 36px;
+}
+
+#language-seed-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  min-height: 120px;
+}
+
+.language-seed-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease);
+}
+
+.language-seed-wrapper:hover {
+  transform: scale(1.1);
+}
+
+.language-seed-img {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-circle);
+  object-fit: contain;
+  background: var(--card-bg);
+  border: 2.5px solid var(--border);
+  box-shadow: var(--shadow-btn);
+  padding: 8px;
+}
+
+.language-seed-wrapper.playing .language-seed-img {
+  animation: gentleReadyPulse 1.2s ease-in-out infinite;
+}
+
+.language-seed-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--alabaster);
+  letter-spacing: 0.5px;
+  transition: opacity 0.3s ease;
+}
+
+#planting-area {
+  width: 140px;
+  height: 56px;
+  border-radius: 50% 50% 20% 20% / 80% 80% 20% 20%;
+  background: rgba(45, 106, 79, 0.45);
+  border: 2px solid rgba(211, 206, 182, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), background-color 0.25s;
+}
+
+#planting-area:hover {
+  transform: scale(1.08);
+  background: rgba(45, 106, 79, 0.65);
+}
+
+/* ============================================================
+   3. STORY PREVIEW (#story-primer)
+   ============================================================ */
+#story-primer {
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(42,133,168,0.28) 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 85%, rgba(45,106,79,0.40) 0%, transparent 55%);
+}
+
+#lake-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.story-preview-carousel .picture-frame { position: relative; }
+.story-preview-carousel .carousel-pic {
+  filter: blur(10px) saturate(.7);
+  transform: scale(1.15);
+}
+.story-preview-carousel .picture-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 55%,
+      transparent 0 16%, rgba(247,244,235,.45) 17% 19%,
+      transparent 20% 31%, rgba(247,244,235,.30) 32% 34%,
+      transparent 35% 47%, rgba(247,244,235,.18) 48% 50%, transparent 51%),
+    linear-gradient(165deg, rgba(42,133,168,.50), rgba(45,106,79,.62));
+}
+.story-preview-carousel .carousel-card.active .picture-frame::after {
+  animation: pondBreath 3.2s ease-in-out infinite;
+}
+
+@keyframes pondBreath {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .82; }
+}
+
+/* ============================================================
+   4. VOCABULARY STAGE (#vocab-stage)
+   ============================================================ */
+#vocab-stage {
+  gap: 48px;
+}
+
 #breakdown-wrapper {
   display: flex;
   flex-direction: column;
@@ -289,9 +563,6 @@ button {
   max-width: 560px;
 }
 
-/* ============================================================
-   CATEGORY SWITCHER — 3 circular icon buttons
-   ============================================================ */
 #category-wrapper {
   display: flex;
   align-items: center;
@@ -300,7 +571,7 @@ button {
 }
 
 .breakdown-frame.breakdown-category {
-  width:  74px;
+  width: 74px;
   height: 74px;
   border-radius: var(--radius-circle);
   background: rgba(255,255,255,0.70);
@@ -346,20 +617,13 @@ button {
 }
 
 .breakdown-frame.breakdown-category.active {
-  background: #FFFFFF;
+  background: var(--alabaster);
   border: 2.5px solid var(--active-state);
   color: var(--active-state);
   box-shadow: 0 4px 18px rgba(42,133,168,0.35), 0 0 0 4px rgba(42,133,168,0.18);
   transform: scale(1.07);
 }
 
-.breakdown-frame.breakdown-category.active .category-svg {
-  transform: scale(1.04);
-}
-
-/* ============================================================
-   STAGE WRAPPER — horizontal timeline
-   ============================================================ */
 #stage-wrapper {
   position: relative;
   width: 100%;
@@ -369,7 +633,6 @@ button {
   justify-content: flex-end;
 }
 
-/* The horizon line */
 #breakdown-stage {
   position: absolute;
   bottom: 0;
@@ -380,19 +643,17 @@ button {
   border-radius: 2px;
 }
 
-/* Items sit above the line */
 .stage-items-wrapper {
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 10px; /* gap above line */
+  padding-bottom: 10px;
   min-height: 80px;
 }
 
-/* ── All category lists (hidden by default) ── */
 .category-list {
-  display: none; /* hidden; JS adds .active to show */
+  display: none;
   flex-direction: row;
   align-items: flex-end;
   justify-content: center;
@@ -415,7 +676,6 @@ button {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Shape items — shared ── */
 .phoneme-item,
 .category-item {
   display: flex;
@@ -437,7 +697,6 @@ button {
   transform: scale(0.94);
 }
 
-/* Press animation */
 @keyframes itemPop {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.3) translateY(-6px); }
@@ -450,19 +709,12 @@ button {
   animation: itemPop 0.4s var(--ease) both;
 }
 
-/* ── CONSONANT: terracotta circle ── */
-.consonant-item svg {
-  width: 34px;
-  height: 34px;
-}
-
-/* ── VOWEL: moss-green triangle ── */
+.consonant-item svg,
 .vowel-item svg {
   width: 34px;
   height: 34px;
 }
 
-/* ── SYLLABLE: ochre amber pill bar ── */
 .syllable-item {
   height: 28px;
   min-width: 36px;
@@ -475,7 +727,6 @@ button {
   box-shadow: 0 4px 12px rgba(224,159,62,0.45);
 }
 
-/* ── TONE: river-teal badge ── */
 .tone-item {
   width: 38px;
   height: 38px;
@@ -490,7 +741,6 @@ button {
   box-shadow: 0 4px 14px rgba(42,133,168,0.45);
 }
 
-/* Default tone decoration */
 .tone-item::after {
   content: '';
   position: absolute;
@@ -498,171 +748,273 @@ button {
   transition: all 0.2s var(--ease);
 }
 
-/* ── Tone solid: white filled disc ── */
 .tone-item.tone-solid::after {
   inset: 8px;
   background: rgba(255,255,255,0.88);
-  border: none;
 }
 
-/* ── Tone ring: clean open circle ring ── */
 .tone-item.tone-ring::after {
   inset: 7px;
   border: 2.5px solid rgba(255,255,255,0.88);
   background: transparent;
 }
 
-/* ── Tone dot: central nucleus dot ── */
 .tone-item.tone-dot::after {
   inset: 12px;
   background: rgba(255,255,255,0.88);
-  border: none;
-}
-
-/* Fallback for legacy classnames */
-.tone-item.tone-high::after {
-  inset: 6px;
-  border: 2px solid rgba(255,255,255,0.88);
-  background: transparent;
-}
-.tone-item.tone-neutral::after {
-  inset: 12px;
-  background: rgba(255,255,255,0.88);
-  border: none;
 }
 
 /* ============================================================
-   📝 ASSESSMENT STAGE & PRONUNCIATION TEST
+   5. STORY PLAYER (#story-stage)
    ============================================================ */
-#assessment-stage {
-  display: flex;
-  flex-direction: column;
-  width: 100vw;
+#story-stage {
+  gap: 28px;
 }
 
-#listening-test,
-.pron-speaking-diagnostic-wrapper {
-  display: none; /* Reserved for separate diagnostic milestone */
-}
-
-#listening-test,
-.pron-speaking-diagnostic-wrapper {
+#story-pic-wrapper {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 48px;
-  width: 100vw;
-  min-height: 100vh;
-  padding: 48px 64px 60px 64px;
-  background: var(--bg);
-  box-sizing: border-box;
+  gap: 24px;
 }
 
-/* Listening symbols reuse .symbol-frame */
-#listening-test .symbol-frame {
-  width: 80px;
-  height: 80px;
-}
-
-/* Space between the two choices and the question */
-#listening-test .listening-choice,
-#listening-test .listening-question {
-  margin: 8px 0;
-}
-
-/* Diagnostic wrapper extra spacing */
-.pron-speaking-diagnostic-wrapper {
-  gap: 48px;
-}
-
-/* Diagnostic standard placeholder – larger for visual emphasis */
-.diagnostic-standard {
-  width: 240px;
+#story-stage-wrapper {
+  position: relative;
+  width: 280px;
   height: 240px;
-  background: var(--card-bg);
-  border: 3px solid var(--stone-border);
-  border-radius: var(--radius-card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Diagnostic standard visual placeholder */
-.diagnostic-standard {
-  width: 200px;
-  height: 200px;
-  background: var(--card-bg);
-  border: 3px solid var(--stone-border);
-  border-radius: var(--radius-card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Ensure progress containers inside diagnostic align centrally */
-.pron-speaking-diagnostic-wrapper .diagnostic-progress-container {
-  width: 80%;
-  max-width: 400px;
-}
-
-/* Top-Right Target Row */
-#pronunciation-target-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-}
-
-#pronunciation-target {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  cursor: pointer;
-  padding: 8px 16px;
-  border-radius: var(--radius-card);
-  transition: transform 0.25s var(--ease);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-#pronunciation-target:hover {
-  transform: scale(1.04);
-}
-
-#pronunciation-target:active {
-  transform: scale(0.97);
-}
-
-/* Bottom-Left Practice Row */
-#pronunciation-practice-wrapper {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  margin-top: auto;
+  align-items: center;
+  gap: 16px;
 }
 
+#story-stage-wrapper .picture-frame {
+  width: 240px;
+  height: 180px;
+  border-radius: var(--radius-card);
+  border: 2.5px solid var(--primary);
+  box-shadow: var(--shadow-active);
+}
+
+.story-card-play-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  background: var(--primary);
+  box-shadow: var(--shadow-btn);
+  z-index: 5;
+}
+
+.story-scene-prev,
+.story-scene-next {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--border);
+  background: var(--card-bg);
+  color: var(--primary);
+  box-shadow: var(--shadow-btn);
+}
+
+.story-scene-prev svg,
+.story-scene-next svg {
+  width: 24px;
+  height: 24px;
+}
+
+.story-scene-prev:disabled,
+.story-scene-next:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Water pond reflection */
+#story-pond-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+#pond-reflection-carousel {
+  height: 140px;
+}
+
+#pond-reflection-carousel .carousel-card {
+  transform-origin: center top;
+  filter: blur(1.5px) opacity(0.75);
+}
+
+#pond-reflection-carousel .carousel-card.active {
+  transform: translateX(0) scaleY(-0.68) scaleX(0.85);
+  box-shadow: 0 8px 24px rgba(42, 133, 168, 0.35);
+  border-color: var(--active-state);
+}
+
+#pond-reflection-carousel .carousel-card.prev {
+  transform: translateX(-150px) scaleY(-0.6) scaleX(0.72);
+}
+
+#pond-reflection-carousel .carousel-card.next {
+  transform: translateX(150px) scaleY(-0.6) scaleX(0.72);
+}
+
+#story-stage.narrating #story-stage-wrapper .picture-frame {
+  box-shadow: 0 0 0 6px rgba(224,159,62,.35), var(--shadow-active);
+}
+
+.story-sentence-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(239,236,226,.18);
+  border: 1.5px solid rgba(211,206,182,.45);
+}
+
+.story-sentence-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-circle);
+  background: rgba(247,244,235,.28);
+  border: 2px solid var(--alabaster);
+  cursor: pointer;
+  transition: transform .25s var(--ease), background-color .25s, box-shadow .25s;
+}
+
+.story-sentence-dot:hover,
+.story-sentence-dot:focus-visible {
+  transform: scale(1.2);
+  outline: none;
+}
+
+.story-sentence-dot.heard {
+  background: var(--vowel);
+}
+
+.story-sentence-dot.speaking {
+  background: var(--syllable-clr);
+  transform: scale(1.4);
+  box-shadow: 0 0 0 6px rgba(224,159,62,.25);
+}
+
+/* ============================================================
+   6. ASSESSMENT & PRONUNCIATION STAGES
+   ============================================================ */
+#listening-test {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+}
+
+#listening-test .listening-choice {
+  width: 120px;
+  height: 120px;
+  border-radius: 24px;
+  border: 2.5px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-active);
+  cursor: pointer;
+}
+
+#listening-test .listening-choice svg {
+  width: 72px;
+  height: 72px;
+}
+
+#listening-test .listening-question {
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--primary);
+  background: var(--card-bg);
+}
+
+#listening-test .listening-question svg {
+  width: 56px;
+  height: 56px;
+}
+
+#listening-test .listening-question.playing svg path {
+  animation: waveBarPlay .55s ease-in-out infinite alternate;
+}
+
+#listening-test .listening-choice.selected { box-shadow: 0 0 0 7px rgba(42,133,168,.36), var(--shadow-active); }
+#listening-test .listening-choice.correct { box-shadow: 0 0 0 8px rgba(82,183,136,.52), var(--shadow-active); }
+#listening-test .listening-choice.incorrect { box-shadow: 0 0 0 8px rgba(42,133,168,.42), var(--shadow-active); }
+
+#listening-test .listening-confirm-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--border);
+  color: var(--alabaster);
+  background: var(--primary);
+  box-shadow: var(--shadow-active);
+  animation: gentleReadyPulse 2.2s ease-in-out infinite;
+}
+
+#listening-test .listening-confirm-btn[hidden] { display: none !important; }
+#listening-test .listening-confirm-btn svg { width: 28px; height: 28px; }
+#listening-test .listening-confirm-btn:hover { transform: translateX(-50%) scale(1.08); }
+
+#pronunciation-test {
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  overflow: hidden;
+}
+
+.pronunciation-stage-inner {
+  position: relative;
+  width: min(820px, 100%);
+  height: min(680px, 88vh);
+}
+
+#pronunciation-target-wrapper {
+  position: absolute;
+  top: 6%;
+  right: 4%;
+  width: auto;
+}
+
+#pronunciation-practice-wrapper {
+  position: absolute;
+  bottom: 112px;
+  left: 4%;
+  width: auto;
+  margin: 0;
+}
+
+#pronunciation-target,
 #pronunciation-practice {
   display: flex;
   align-items: center;
-  gap: 20px;
   cursor: pointer;
-  padding: 8px 16px;
-  border-radius: var(--radius-card);
-  transition: transform 0.25s var(--ease);
-  width: fit-content;
   user-select: none;
-  -webkit-user-select: none;
+  padding: 10px 14px;
+  gap: 18px;
+  border: 2px solid var(--border);
+  background: var(--card-bg);
+  border-radius: 24px;
+  box-shadow: var(--shadow-active);
+  transition: transform 0.25s var(--ease);
 }
 
+#pronunciation-target:hover,
 #pronunciation-practice:hover {
   transform: scale(1.04);
 }
 
-#pronunciation-practice:active {
-  transform: scale(0.97);
-}
-
-/* ── Circular Symbol Frames ── */
 .symbol-frame {
   width: 80px;
   height: 80px;
@@ -684,17 +1036,31 @@ button {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20);
 }
 
-.symbol-frame:active {
-  transform: scale(0.95);
-}
-
 .symbol-frame svg {
   width: 56px;
   height: 56px;
   display: block;
 }
 
-/* ── Soundwaves ── */
+.pronunciation-symbol-frame {
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--primary);
+  background: var(--card-bg);
+}
+
+#pronunciation-practice-symbol-frame {
+  border-color: var(--terracotta);
+}
+
+.symbol-frame .symbol-img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
 .soundwave {
   display: flex;
   align-items: center;
@@ -711,6 +1077,13 @@ button {
   box-sizing: border-box;
 }
 
+.pronunciation-soundwave {
+  min-width: 180px;
+  height: 58px;
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+}
+
 .wave-bar {
   flex: 1;
   min-width: 4px;
@@ -720,47 +1093,32 @@ button {
   transition: height 0.12s ease-out, background-color 0.2s ease, opacity 0.2s ease;
 }
 
-/* Target waveform: Forest Green */
-.target-bar {
-  background-color: var(--forest-green);
-}
+.target-bar { background-color: var(--forest-green); }
+.practice-bar { background-color: var(--consonant); }
 
-/* Practice waveform: Terracotta */
-.practice-bar {
-  background-color: var(--consonant);
-}
-
-/* Waveform pulse animation during playback */
 .soundwave.playing .wave-bar {
   animation: waveBarPlay 0.55s ease-in-out infinite alternate;
 }
-
-.soundwave.playing .wave-bar:nth-child(2n) {
-  animation-delay: 0.12s;
-}
-
-.soundwave.playing .wave-bar:nth-child(3n) {
-  animation-delay: 0.24s;
-}
-
-.soundwave.playing .wave-bar:nth-child(4n) {
-  animation-delay: 0.36s;
-}
+.soundwave.playing .wave-bar:nth-child(2n) { animation-delay: 0.12s; }
+.soundwave.playing .wave-bar:nth-child(3n) { animation-delay: 0.24s; }
+.soundwave.playing .wave-bar:nth-child(4n) { animation-delay: 0.36s; }
 
 @keyframes waveBarPlay {
   0%   { transform: scaleY(0.6); opacity: 0.75; }
   100% { transform: scaleY(1.35); opacity: 1; }
 }
 
-/* ── Bottom-Center Record Track ── */
 #pronunciation-btn-wrapper {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
   width: 320px;
-  height: 60px;
-  margin: 32px auto 0 auto;
+  height: 54px;
+  margin: 0;
 }
 
 #pronunciation-btn-wrapper::before {
@@ -777,48 +1135,26 @@ button {
 .record-btn {
   position: relative;
   z-index: 2;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-circle);
-  background: var(--consonant); /* Terracotta #C86D51 */
+  width: 48px;
+  height: 48px;
+  background: var(--consonant);
   border: 3.5px solid var(--card-bg);
   box-shadow: 0 4px 14px rgba(200, 109, 81, 0.45);
-  cursor: pointer;
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
 }
 
-.record-btn:hover {
-  transform: scale(1.18);
-  box-shadow: 0 6px 20px rgba(200, 109, 81, 0.65);
-}
-
-.record-btn:active {
-  transform: scale(0.92);
-}
-
-/* Botanical Breathing Pulse while recording — calm, zero text, zero countdown */
 .record-btn.recording {
   background: #B65338;
   animation: botanicalPulse 1.8s ease-in-out infinite;
 }
 
 @keyframes botanicalPulse {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(200, 109, 81, 0.75);
-  }
-  50% {
-    transform: scale(1.25);
-    box-shadow: 0 0 0 20px rgba(200, 109, 81, 0);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(200, 109, 81, 0.75);
-  }
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 109, 81, 0.75); }
+  50% { transform: scale(1.25); box-shadow: 0 0 0 20px rgba(200, 109, 81, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 109, 81, 0.75); }
 }
 
 /* ============================================================
-   🔄 SIDE-BY-SIDE REVIEW STAGE
+   7. SIDE-BY-SIDE REVIEW STAGE (#test-review-wrapper)
    ============================================================ */
 #test-review-wrapper {
   position: relative;
@@ -826,19 +1162,8 @@ button {
   grid-template-columns: 1fr 80px 1fr;
   align-items: center;
   justify-content: center;
-  width: 100vw;
-  min-height: 100vh;
-  height: 100vh;
-  scroll-snap-align: start;
   padding: 60px 80px;
   gap: 32px;
-  background: var(--bg);
-  box-sizing: border-box;
-
-  /* Botanical atmospheric background */
-  background-image:
-    radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(45,106,79,0.35) 0%, transparent 55%);
 }
 
 .review-column {
@@ -881,7 +1206,6 @@ button {
   transform: scale(1.02);
 }
 
-/* User review replay icon in lower-left corner */
 #user-review-icon-container {
   align-self: flex-start;
   width: 46px;
@@ -903,7 +1227,6 @@ button {
   box-shadow: 0 4px 14px rgba(200, 109, 81, 0.45);
 }
 
-/* Target review replay icon in lower-right corner */
 #target-review-icon-container {
   align-self: flex-end;
   width: 46px;
@@ -931,7 +1254,6 @@ button {
   display: block;
 }
 
-/* Center Results Column */
 #results-review-column {
   display: flex;
   flex-direction: column;
@@ -964,286 +1286,156 @@ button {
   transition: transform 0.3s var(--ease);
 }
 
-.results-badge:hover {
-  transform: scale(1.12);
-}
-
-.results-match-svg {
-  width: 34px;
-  height: 34px;
-  display: block;
-}
-
-/* ============================================================
-   RESPONSIVE — tablet / smaller screens
-   ============================================================ */
-@media (max-width: 600px) {
-  #vocab-stage { gap: 32px; padding: 16px; }
-
-  .carousel-card.active  { width: 180px; height: 180px; }
-  .carousel-card.prev    { transform: translateX(-140px) scale(0.82); }
-  .carousel-card.next    { transform: translateX(140px)  scale(0.82); }
-
-  .breakdown-frame.breakdown-category {
-    width: 60px;
-    height: 60px;
-  }
-  .category-svg { width: 34px; height: 34px; }
-
-  #pronunciation-test {
-    padding: 32px 20px 40px 20px;
-  }
-  #test-review-wrapper {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    padding: 32px 20px;
-    gap: 20px;
-    height: auto;
-    min-height: 100vh;
-  }
-  #results-review-column {
-    height: 60px;
-  }
-  .results-divider-line {
-    width: 80%;
-    height: 2px;
-    top: 50%;
-    bottom: auto;
-  }
-}
-
-/* Quiet botanical signal for a mock or recorded attempt that diverges. */
-.results-badge.needs-review {
-  animation: softReviewPulse 2.6s ease-in-out infinite;
-}
+.results-badge:hover { transform: scale(1.12); }
+.results-match-svg { width: 34px; height: 34px; display: block; }
+.results-badge.needs-review { animation: softReviewPulse 2.6s ease-in-out infinite; }
 
 @keyframes softReviewPulse {
   0%, 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .14); }
   50% { box-shadow: 0 0 0 8px rgba(224, 159, 62, .28), 0 4px 14px rgba(0, 0, 0, .12); }
 }
 
-/* Assessment stages share the vocabulary stage's botanical canvas and snap rhythm. */
-#assessment-stage { background: var(--bg); }
-#listening-test, #pronunciation-test, #diagnostic-stage {
+/* ============================================================
+   8. DIAGNOSTIC STAGE (#diagnostic-stage)
+   ============================================================ */
+#diagnostic-stage {
   display: flex;
-  width: 100vw;
-  min-height: 100vh;
-  height: 100vh;
-  scroll-snap-align: start;
-  position: relative;
-  box-sizing: border-box;
-  background-color: var(--bg);
-  background-image: radial-gradient(ellipse at 18% 18%, rgba(255,255,255,.08), transparent 52%), radial-gradient(ellipse at 82% 82%, rgba(45,106,79,.35), transparent 55%);
-}
-#listening-test {
   flex-direction: row;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 48px;
-  max-width: 100vw;
-  margin-inline: auto;
+  gap: 64px;
+  padding: 0 24px 18vh;
+  overflow: hidden;
 }
-#listening-test .listening-choice {
-  width: 120px;
-  height: 120px;
-  border-radius: 24px;
-  border: 2.5px solid var(--border);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-active);
-}
-#listening-test .choice-1, #listening-test .choice-2 { cursor: pointer; }
-#listening-test .listening-choice svg { width: 72px; height: 72px; }
-#listening-test .listening-question {
-  width: 96px;
-  height: 96px;
-  border: 3px solid var(--primary);
-  background: var(--card-bg);
-}
-#listening-test .listening-question svg { width: 56px; height: 56px; }
-#listening-test .listening-question.playing svg path { animation: waveBarPlay .55s ease-in-out infinite alternate; }
-#listening-test .listening-choice.selected { box-shadow: 0 0 0 7px rgba(42,133,168,.36), var(--shadow-active); }
-#listening-test .listening-choice.correct { box-shadow: 0 0 0 8px rgba(82,183,136,.52), var(--shadow-active); }
-#listening-test .listening-choice.incorrect { box-shadow: 0 0 0 8px rgba(42,133,168,.42), var(--shadow-active); }
-#listening-test .listening-confirm-btn {
-  position: absolute;
-  left: 50%;
-  bottom: 9vh;
-  transform: translateX(-50%);
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  color: var(--alabaster);
-  background: var(--primary);
-  box-shadow: var(--shadow-active);
-  cursor: pointer;
-  animation: gentleReadyPulse 2.2s ease-in-out infinite;
-}
-#listening-test .listening-confirm-btn[hidden] { display: none !important; }
-#listening-test .listening-confirm-btn svg { width: 28px; height: 28px; }
-#listening-test .listening-confirm-btn:hover { transform: translateX(-50%) scale(1.08); }
-#listening-test .listening-confirm-btn:focus-visible,
-#listening-test .listening-choice:focus-visible { outline: 3px solid var(--alabaster); outline-offset: 5px; }
 
-#pronunciation-test { align-items: center; justify-content: center; padding: 48px 24px; overflow: hidden; }
-.pronunciation-stage-inner { position: relative; width: min(820px, 100%); height: min(680px, 88vh); }
-#pronunciation-target-wrapper { position: absolute; top: 6%; right: 4%; width: auto; }
-#pronunciation-practice-wrapper { position: absolute; bottom: 112px; left: 4%; width: auto; margin: 0; }
-#pronunciation-target, #pronunciation-practice { padding: 10px 14px; gap: 18px; border: 2px solid var(--border); background: var(--card-bg); border-radius: 24px; box-shadow: var(--shadow-active); }
-.pronunciation-soundwave { min-width: 180px; height: 58px; background: var(--card-bg); border: 2px solid var(--border); }
-.pronunciation-symbol-frame { width: 84px; height: 84px; border: 3px solid var(--primary); background: var(--card-bg); }
-#pronunciation-practice-symbol-frame { border-color: var(--terracotta); }
-.symbol-frame .symbol-img { width: 78%; height: 78%; object-fit: contain; display: block; pointer-events: none; }
-span.progress-dot { display: block; }
-#pronunciation-btn-wrapper { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; height: 54px; }
-.record-btn { width: 48px; height: 48px; }
+.diagnostic-progress-container {
+  width: 28px !important;
+  height: 240px;
+  max-width: none !important;
+  flex: 0 0 28px;
+}
 
-#diagnostic-stage { display: flex; flex-direction: row; align-items: flex-end; justify-content: center; gap: 64px; width: 100vw; height: 100vh; min-height: 100vh; padding: 0 24px 18vh; overflow: hidden; box-sizing: border-box; scroll-snap-align: start; }
-.diagnostic-progress-container { width: 28px !important; height: 240px; max-width: none !important; flex: 0 0 28px; }
-.diagnostic-progress-bar { position: relative; width: 28px; height: 240px; border: 3px solid var(--border); border-radius: 999px; background: var(--card-bg); overflow: visible; }
+.diagnostic-progress-bar {
+  position: relative;
+  width: 28px;
+  height: 240px;
+  border: 3px solid var(--border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  overflow: visible;
+}
+
 .diagnostic-progress-symbol { display: contents; }
 .diagnostic-progress-bar > .diagnostic-progress-fill { z-index: 1; }
 .diagnostic-progress-bar > .diagnostic-progress-symbol > .progress-indicator { z-index: 3; }
-.diagnostic-progress-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; border-radius: 999px; transition: height .7s ease; }
+
+.diagnostic-progress-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  border-radius: 999px;
+  transition: height .7s ease;
+}
+
 .hearing-side-fill { background: var(--terracotta); }
-.pronunciation-side-fill { background: #2A85A8; }
-.progress-indicator { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 18px; height: 18px; transform: translate(-50%, 50%); border-radius: 50%; background: #F7F4EB; border: 2px solid var(--border); box-shadow: 0 2px 9px rgba(0,0,0,.2); transition: bottom .7s ease; }
-.standard-wrapper { width: 240px; height: 220px; }
-.diagnostic-standard { width: 240px; height: 220px; border: 0; border-radius: 0; background: none; }
-.mountain-meter { position: relative; overflow: hidden; background: var(--card-bg); clip-path: polygon(50% 4%, 98% 96%, 2% 96%); filter: drop-shadow(0 8px 16px rgba(0,0,0,.16)); }
-.mountain-fill { position: absolute; bottom: 0; width: 50%; height: 0%; transition: height .7s ease; }
+.pronunciation-side-fill { background: var(--active-state); }
+
+.progress-indicator {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: var(--alabaster);
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 9px rgba(0,0,0,.2);
+  transition: bottom .7s ease;
+}
+
+.standard-wrapper {
+  width: 240px;
+  height: 220px;
+}
+
+.diagnostic-standard {
+  width: 240px;
+  height: 220px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.mountain-meter {
+  position: relative;
+  overflow: hidden;
+  background: var(--card-bg);
+  clip-path: polygon(50% 4%, 98% 96%, 2% 96%);
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,.16));
+}
+
+.mountain-fill {
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  height: 0%;
+  transition: height .7s ease;
+}
+
 .mountain-fill-hearing { left: 0; background: var(--terracotta); }
-.mountain-fill-pronunciation { right: 0; background: #2A85A8; }
+.mountain-fill-pronunciation { right: 0; background: var(--active-state); }
 .diagnostic-standard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-#test-review-wrapper { scroll-snap-align: start; }
-
-@media (max-width: 600px) {
-  #listening-test { gap: clamp(14px, 5vw, 32px); padding: 20px; }
-  #listening-test .listening-choice { width: 88px; height: 88px; }
-  #listening-test .listening-choice svg { width: 54px; height: 54px; }
-  #listening-test .listening-question { width: 76px; height: 76px; }
-  #pronunciation-test { padding: 20px; }
-  .pronunciation-stage-inner { height: 76vh; }
-  #pronunciation-target-wrapper { top: 6%; right: 0; }
-  #pronunciation-practice-wrapper { left: 0; bottom: 96px; }
-  #pronunciation-target, #pronunciation-practice { gap: 8px; padding: 7px; }
-  .pronunciation-soundwave { min-width: 100px; width: 34vw; }
-  .pronunciation-symbol-frame { width: 64px; height: 64px; }
-  #pronunciation-btn-wrapper { width: 240px; bottom: 16px; }
-  #diagnostic-stage { gap: clamp(18px, 7vw, 40px); padding-bottom: 12vh; }
-  .standard-wrapper, .diagnostic-standard { width: 180px; height: 170px; }
-  .diagnostic-progress-container, .diagnostic-progress-bar { width: 24px !important; flex-basis: 24px; }
-  .diagnostic-progress-bar { height: 190px; }
-}
-
-/* Guided mode keeps one stage on screen while the step dots remain demo navigation. */
-body.guided-flow {
-  height: 100vh;
-  overflow: hidden;
-  scroll-snap-type: none;
-}
-body.guided-flow #assessment-stage {
-  position: static;
-  width: auto;
-  height: 0;
-  min-height: 0;
-  overflow: visible;
-}
-body.guided-flow .lesson-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  margin: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(12px);
-  scroll-snap-align: none;
-  transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
-}
-body.guided-flow .lesson-stage.flow-active {
-  z-index: 2;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0);
-  transition-delay: 0s;
-}
-/* ID-specific rules keep the active panel visible even alongside stage ID rules. */
-body.guided-flow #vocab-stage,
-body.guided-flow #assessment-stage > .lesson-stage {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  min-height: 100vh !important;
-  margin: 0 !important;
-}
-body.guided-flow #vocab-stage:not(.flow-active),
-body.guided-flow #assessment-stage > .lesson-stage:not(.flow-active) {
-  display: none !important;
-}
-body.guided-flow #vocab-stage.flow-active,
-body.guided-flow #listening-test.flow-active,
-body.guided-flow #pronunciation-test.flow-active,
-body.guided-flow #diagnostic-stage.flow-active {
-  display: flex !important;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  z-index: 2;
-  animation: lessonStageEnter .32s ease-out both;
-}
-body.guided-flow #test-review-wrapper.flow-active {
-  display: grid !important;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  z-index: 2;
-  animation: lessonStageEnter .32s ease-out both;
-}
-
+/* ============================================================
+   9. FLOW NAVIGATION BUTTONS
+   ============================================================ */
 .lesson-next-btn {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-circle);
   background: var(--card-bg);
   border: 2.5px solid var(--primary);
   color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-shadow: var(--shadow-btn);
-  transition: transform .25s var(--ease), background-color .2s, color .2s, opacity .3s;
   opacity: .45;
   pointer-events: none;
 }
+
 .lesson-next-btn:disabled { cursor: default; }
+
 .lesson-next-btn.unlocked {
   opacity: 1;
   pointer-events: auto;
   animation: gentleReadyPulse 2.2s ease-in-out infinite;
 }
+
 .lesson-next-btn.unlocked:hover {
   transform: scale(1.12);
   background: var(--primary);
   color: var(--alabaster);
 }
+
 .lesson-next-btn svg { width: 26px; height: 26px; }
-.vocab-next-btn { position: absolute; right: 84px; bottom: 24px; }
+
+.vocab-next-btn,
+.stage-corner-next-btn {
+  position: absolute;
+  right: 84px;
+  bottom: 24px;
+}
+
 .review-next-btn {
   position: absolute;
   bottom: 36px;
   left: 50%;
   transform: translateX(-50%);
 }
+
 .review-next-btn.unlocked:hover { transform: translateX(-50%) scale(1.12); }
+
 .diagnostic-restart-btn {
   position: absolute;
   bottom: 20px;
@@ -1252,153 +1444,76 @@ body.guided-flow #test-review-wrapper.flow-active {
   opacity: 1;
   pointer-events: auto;
 }
+
 .diagnostic-restart-btn:hover { transform: translateX(-50%) scale(1.12); }
-.stage-nav-dot.completed { background: var(--primary); border-color: var(--alabaster); }
-.stage-nav-dot:not(.active):not(.completed) { background: rgba(255,255,255,.22); border-color: rgba(239,236,226,.58); }
 
 @keyframes gentleReadyPulse {
   0%, 100% { box-shadow: 0 4px 16px rgba(45, 106, 79, .30); }
   50% { box-shadow: 0 0 0 8px rgba(82, 183, 136, .28), 0 4px 16px rgba(45, 106, 79, .35); }
 }
+
 @keyframes stageCompletionGlow {
   0%, 100% { box-shadow: inset 0 0 0 0 rgba(82,183,136,0); }
   45% { box-shadow: inset 0 0 0 12px rgba(82,183,136,.5); }
 }
-@keyframes lessonStageEnter {
-  from { opacity: .55; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+
 #listening-test.round-complete { animation: stageCompletionGlow .7s ease-out; }
 
+/* ============================================================
+   RESPONSIVE & ACCESSIBILITY
+   ============================================================ */
 @media (max-width: 600px) {
+  .lesson-stage { padding: 16px; }
+  .stage-corner-next-btn,
   .vocab-next-btn { right: 72px; bottom: 18px; }
   .review-next-btn { bottom: 20px; }
   .diagnostic-restart-btn { bottom: 12px; }
+
+  #vocab-stage { gap: 32px; padding: 16px; }
+  .carousel-card.active { width: 180px; height: 180px; }
+  .carousel-card.prev { transform: translateX(-140px) scale(0.82); }
+  .carousel-card.next { transform: translateX(140px) scale(0.82); }
+  .breakdown-frame.breakdown-category { width: 60px; height: 60px; }
+  .category-svg { width: 34px; height: 34px; }
+
+  #listening-test { gap: clamp(14px, 5vw, 32px); padding: 20px; }
+  #listening-test .listening-choice { width: 88px; height: 88px; }
+  #listening-test .listening-choice svg { width: 54px; height: 54px; }
+  #listening-test .listening-question { width: 76px; height: 76px; }
+
+  #pronunciation-test { padding: 20px; }
+  .pronunciation-stage-inner { height: 76vh; }
+  #pronunciation-target-wrapper { top: 6%; right: 0; }
+  #pronunciation-practice-wrapper { left: 0; bottom: 96px; }
+  #pronunciation-target, #pronunciation-practice { gap: 8px; padding: 7px; }
+  .pronunciation-soundwave { min-width: 100px; width: 34vw; }
+  .pronunciation-symbol-frame { width: 64px; height: 64px; }
+  #pronunciation-btn-wrapper { width: 240px; bottom: 16px; }
+
+  #test-review-wrapper {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    padding: 32px 20px;
+    gap: 20px;
+    height: auto;
+    min-height: 100vh;
+  }
+  #results-review-column { height: 60px; }
+  .results-divider-line { width: 80%; height: 2px; top: 50%; bottom: auto; }
+
+  #diagnostic-stage { gap: clamp(18px, 7vw, 40px); padding-bottom: 12vh; }
+  .standard-wrapper, .diagnostic-standard { width: 180px; height: 170px; }
+  .diagnostic-progress-container, .diagnostic-progress-bar { width: 24px !important; flex-basis: 24px; }
+  .diagnostic-progress-bar { height: 190px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   body.guided-flow .lesson-stage,
   .lesson-next-btn.unlocked,
-  #listening-test.round-complete { transition-duration: .01ms; animation-duration: .01ms; }
-}
-
-/* ============================================================
-   📖 STORY PREVIEW (#story-primer) & STORY PLAYER (#story-stage)
-   Reuses the vocab .carousel-card layout. Preview cards sit under
-   a translucent "pond veil"; player cards are clear.
-   ============================================================ */
-#story-primer,
-#story-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 44px;
-  padding: 24px;
-  background: var(--bg);
-  background-image:
-    radial-gradient(ellipse at 15% 15%, rgba(255,255,255,0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 85%, rgba(45,106,79,0.40) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 0%,  rgba(82,183,136,0.15) 0%, transparent 60%);
-}
-#story-primer {
-  background-image:
-    radial-gradient(ellipse at 50% 45%, rgba(42,133,168,0.28) 0%, transparent 60%),
-    radial-gradient(ellipse at 85% 85%, rgba(45,106,79,0.40) 0%, transparent 55%);
-}
-body.guided-flow #story-primer:not(.flow-active),
-body.guided-flow #story-stage:not(.flow-active) {
-  display: none !important;
-}
-body.guided-flow #story-primer.flow-active,
-body.guided-flow #story-stage.flow-active {
-  display: flex !important;
-  animation: lessonStageEnter .32s ease-out both;
-}
-
-.story-carousel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 220px;
-  overflow: visible;
-}
-/* Linear story: no neighbour before the first / after the last scene */
-.story-carousel .carousel-card.empty {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* ── Pond veil (preview only) ── */
-.story-preview-carousel .picture-frame { position: relative; }
-.story-preview-carousel .carousel-pic {
-  filter: blur(10px) saturate(.7);
-  transform: scale(1.15);
-}
-.story-preview-carousel .picture-frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 50% 55%,
-      transparent 0 16%, rgba(247,244,235,.45) 17% 19%,
-      transparent 20% 31%, rgba(247,244,235,.30) 32% 34%,
-      transparent 35% 47%, rgba(247,244,235,.18) 48% 50%, transparent 51%),
-    linear-gradient(165deg, rgba(42,133,168,.50), rgba(45,106,79,.62));
-}
-.story-preview-carousel .carousel-card.active .picture-frame::after {
-  animation: pondBreath 3.2s ease-in-out infinite;
-}
-@keyframes pondBreath {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: .82; }
-}
-
-/* ── Narration glow on the active scene ── */
-#story-stage.narrating .story-player-carousel .carousel-card.active {
-  box-shadow: 0 0 0 6px rgba(224,159,62,.35), var(--shadow-active);
-}
-
-/* ── Sentence dots (one per sentence) ── */
-.story-sentence-track {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 42px;
-  padding: 12px 20px;
-  border-radius: var(--radius-pill);
-  background: rgba(239,236,226,.18);
-  border: 1.5px solid rgba(211,206,182,.45);
-}
-.story-sentence-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-circle);
-  background: rgba(247,244,235,.28);
-  border: 2px solid var(--alabaster);
-  cursor: pointer;
-  transition: transform .25s var(--ease), background-color .25s, box-shadow .25s;
-}
-.story-sentence-dot:hover,
-.story-sentence-dot:focus-visible { transform: scale(1.2); outline: none; }
-.story-sentence-dot.heard { background: var(--vowel); }
-.story-sentence-dot.speaking {
-  background: var(--syllable-clr);
-  transform: scale(1.4);
-  box-shadow: 0 0 0 6px rgba(224,159,62,.25);
-}
-
-/* Same corner as the vocab next button */
-.stage-corner-next-btn { position: absolute; right: 84px; bottom: 24px; }
-
-@media (max-width: 600px) {
-  .stage-corner-next-btn { right: 72px; bottom: 18px; }
-  #story-primer, #story-stage { gap: 32px; }
-}
-@media (prefers-reduced-motion: reduce) {
+  #listening-test.round-complete,
   .story-preview-carousel .carousel-card.active .picture-frame::after,
-  .story-sentence-dot { animation-duration: .01ms; transition-duration: .01ms; }
+  .story-sentence-dot {
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+  }
 }
