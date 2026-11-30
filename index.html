@@ -11,14 +11,41 @@
 <body>
 
     <!-- =============================================
-         📃 MAIN MENU (user can select language. Update #3 will only have English)
-         ============================================= -->
-    <div id="main-menu">
+     📃 MAIN MENU 
+     ============================================= -->
+    <div id="main-menu" class="lesson-stage active">
+        <!-- Layer 0: Simple abstract garden backdrop -->
+        <div class="background" aria-hidden="true">
+            <div class="menu-background-item"></div>
+        </div>
 
-    </div>
+        <!-- Layer 1: Garden archway in the middle -->
+        <div class="midground" aria-hidden="true">
+            <div class="menu-midground-item" id="main-menu-archway"></div>
+        </div>
+
+        <!-- Layer 2: Tree (left), Footpath + Footsteps (center), Pond (right) -->
+        <div class="foreground" aria-hidden="true">
+            <div class="menu-foreground-item" id="main-menu-tree"></div>
+            <div class="menu-foreground-item" id="main-menu-pathway">
+                <div id="main-menu-footsteps"></div>
+            </div>
+            <div class="menu-foreground-item" id="main-menu-pond"></div>
+        </div>
+
+        <!-- Upper-left brand mark -->
+        <div class="logo-container">
+            <img src="images/logo.png" alt="Ground Level Languages" class="logo-img">
+        </div>
+
+        <!-- Right-side interactive orb menu (z-index: 1+) -->
+        <ul id="main-menu-wrapper" class="menu-wrapper" aria-label="Language menu">
+            <li class="menu-item" role="button" tabindex="0" data-lang="en" data-next-stage="story-primer" aria-label="English"></li>
+        </ul>
+    </div><!-- /#main-menu -->
 
     <!-- =============================================
-         🔠🀄 LANGUAGE SELECTION 
+         🔠🀄 LANGUAGE SELECTION (user can select language. Update #3 will only have English)
          ============================================= -->
     <div id="language-selection">
 
