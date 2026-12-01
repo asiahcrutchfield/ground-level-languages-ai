@@ -10,7 +10,7 @@
   "scenes": [
     {
       "id": "wake",
-      "visual_url": null,
+      "visual_url": "images/story/cat_story_1/wake.svg",
       "placeholder_id": "sun",
       "teaser_audio_url": null,
       "sentences": [
@@ -20,7 +20,7 @@
     },
     {
       "id": "hungry",
-      "visual_url": null,
+      "visual_url": "images/story/cat_story_1/hungry.svg",
       "placeholder_id": "food",
       "teaser_audio_url": null,
       "sentences": [
@@ -30,7 +30,7 @@
     },
     {
       "id": "walk",
-      "visual_url": "images/visuals/walk.gif",
+      "visual_url": "images/story/cat_story_1/walk.svg",
       "placeholder_id": "walk",
       "teaser_audio_url": "audio/walk.mp3",
       "sentences": [
@@ -41,7 +41,7 @@
     },
     {
       "id": "tree",
-      "visual_url": "images/visuals/tree.jpg",
+      "visual_url": "images/story/cat_story_1/tree.svg",
       "placeholder_id": "tree",
       "teaser_audio_url": "audio/tree.mp3",
       "sentences": [
@@ -51,7 +51,7 @@
     },
     {
       "id": "cat",
-      "visual_url": "images/visuals/cat.jpg",
+      "visual_url": "images/story/cat_story_1/cat.svg",
       "placeholder_id": "cat",
       "teaser_audio_url": "audio/cat.mp3",
       "sentences": [
@@ -63,7 +63,7 @@
     },
     {
       "id": "fight",
-      "visual_url": "images/visuals/jump.gif",
+      "visual_url": "images/story/cat_story_1/fight.svg",
       "placeholder_id": "jump",
       "teaser_audio_url": null,
       "sentences": [
@@ -76,7 +76,7 @@
     },
     {
       "id": "eat",
-      "visual_url": null,
+      "visual_url": "images/story/cat_story_1/eat.svg",
       "placeholder_id": "food",
       "teaser_audio_url": null,
       "sentences": [
@@ -88,7 +88,7 @@
     },
     {
       "id": "sleep",
-      "visual_url": null,
+      "visual_url": "images/story/cat_story_1/sleep.svg",
       "placeholder_id": "bush",
       "teaser_audio_url": null,
       "sentences": [
