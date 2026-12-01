@@ -8,14 +8,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="menu-open">
 
     <!-- =============================================
          📃 MAIN MENU (user can select language. Update #3 will only have English)
          ============================================= -->
     <div id="main-menu">
+    <div class="menu-ripple r1"></div>
+    <div class="menu-ripple r2"></div>
+    <div class="menu-ripple r3"></div>
 
-    </div>
+    <button id="menu-english-btn" class="menu-lily" aria-label="Start English">
+        <svg class="menu-pad" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100 100 L128.4 12.5 A92 92 0 1 1 71.6 12.5 Z" fill="#52B788" stroke="#2D6A4F" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+        <svg class="menu-speak" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="42" cy="62" r="28" fill="#2D6A4F"/>
+            <polygon points="66,58 80,66 66,72" fill="#2D6A4F"/>
+            <path d="M88 48q10 14 0 28" fill="none" stroke="#C86D51" stroke-width="5" stroke-linecap="round"/>
+            <path d="M99 38q16 24 0 48" fill="none" stroke="#C86D51" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+    </button>
+</div>
 
     <!-- =============================================
          🔠🀄 LANGUAGE SELECTION 
