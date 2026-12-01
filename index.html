@@ -13,34 +13,49 @@
     <!-- =============================================
      📃 MAIN MENU 
      ============================================= -->
-    <div id="main-menu" class="lesson-stage active">
+    <div id="main-menu" class="lesson-stage flow-active">
         <!-- Layer 0: Simple abstract garden backdrop -->
         <div class="background" aria-hidden="true">
-            <div class="menu-background-item"></div>
+            <div class="menu-background-item">
+                <img src="images/ui/main-menu/garden_background.png" alt="">
+            </div>
         </div>
 
         <!-- Layer 1: Garden archway in the middle -->
         <div class="midground" aria-hidden="true">
-            <div class="menu-midground-item" id="main-menu-archway"></div>
+            <div class="menu-midground-item" id="main-menu-archway">
+                <img src="images/ui/main-menu/garden_archway.png" alt="">
+            </div>
         </div>
 
-        <!-- Layer 2: Tree (left), Footpath + Footsteps (center), Pond (right) -->
+        <!-- Layer 2: Tree (left), Footpath (center) + Footsteps (centered on footpath), Pond (lower-right) -->
         <div class="foreground" aria-hidden="true">
-            <div class="menu-foreground-item" id="main-menu-tree"></div>
-            <div class="menu-foreground-item" id="main-menu-pathway">
-                <div id="main-menu-footsteps"></div>
+            <div class="menu-foreground-item" id="main-menu-tree">
+                <img src="images/ui/main-menu/garden_tree.png" alt="">
             </div>
-            <div class="menu-foreground-item" id="main-menu-pond"></div>
+            <div class="menu-foreground-item" id="main-menu-pathway">
+                <img src="images/ui/main-menu/garden_footpath.png" alt="">
+                <div id="main-menu-footsteps">
+                    <img src="images/ui/main-menu/garden_footsteps.png" alt="">
+                </div>
+            </div>
+            <div class="menu-foreground-item" id="main-menu-pond">
+                <img src="images/ui/main-menu/garden_pond.png" alt="">
+            </div>
         </div>
 
         <!-- Upper-left brand mark -->
         <div class="logo-container">
-            <img src="images/logo.png" alt="Ground Level Languages" class="logo-img">
+            <img src="images/symbols/ground_level_languages_logo_transparent.png" alt="Ground Level Languages" class="logo-img">
         </div>
 
-        <!-- Right-side interactive orb menu (z-index: 1+) -->
+        <!-- Right-side interactive orb menu (z-index: 10) -->
         <ul id="main-menu-wrapper" class="menu-wrapper" aria-label="Language menu">
-            <li class="menu-item" role="button" tabindex="0" data-lang="en" data-next-stage="story-primer" aria-label="English"></li>
+            <li class="menu-item orb-en" role="button" tabindex="0" data-lang="en" data-next-stage="language-selection-wrapper" aria-label="English"></li>
+            <li class="menu-item orb-locked orb-1" aria-hidden="true"></li>
+            <li class="menu-item orb-locked orb-2" aria-hidden="true"></li>
+            <li class="menu-item orb-locked orb-3" aria-hidden="true"></li>
+            <li class="menu-item orb-locked orb-4" aria-hidden="true"></li>
         </ul>
     </div><!-- /#main-menu -->
 
@@ -58,7 +73,7 @@
                     <div class="language-seed-wrapper" data-lang="en" aria-label="English">
                         <!-- language seed will pulse for the duration of the soundwave
                         animation -->
-                        <img class="language-seed-img">  <!-- this will be either an image of a seed or an svg -->
+                        <img src="images/ui/lang-select/english_seed.png" class="language-seed-img">  <!-- this will be either an image of a seed or an svg -->
                         <!-- the seed will have a label after the audio plays to show the
                         name of the language. I think this will be the only place
                         before level 0 where text will be allowed. -->
@@ -70,7 +85,16 @@
             </template>
         </ul>
         <div id="planting-area" class="lang-select-area">
-            <!-- img or svg of a soil mound -->
+            <svg class="soil-mound" viewBox="0 0 360 150" aria-hidden="true" focusable="false">
+                <path class="soil-silhouette" d="M8 127 28 115 48 111 62 98 83 92 91 77 111 70 120 54 139 49 148 32 166 28 177 10 195 7 216 15 223 32 243 37 251 53 269 59 279 74 299 80 307 96 327 104 335 117 351 126 343 132 321 130 305 137 283 132 267 140 245 135 227 143 208 135 191 144 171 136 149 143 131 135 110 140 91 132 71 138 54 130 35 135 20 129Z"/>
+                <path class="soil-facet facet-light" d="m28 115 34-17 29-6 12-22 30-21 15-17 18 12-12 20-21 10-15 23-27 9-20 20-26 10Z"/>
+                <path class="soil-facet facet-mid" d="m91 132 20-40 24-7 21-23 21-10 18 9-9 25-22 9-11 27-27 18-18-5Z"/>
+                <path class="soil-facet facet-dark" d="m166 28 11-18 18-3 21 8 7 17 20 5 8 16-16 8-14-13-18 5-15-15Z"/>
+                <path class="soil-facet facet-mid" d="m195 55 27-15 21 13 8 19 28 2 20 22-20 16-23-10-20 8-18-17-21 2-12-17Z"/>
+                <path class="soil-facet facet-light" d="m279 74 20 6 8 16 28 8 16 22-25 4-21-9-14 5-19-15 12-15Z"/>
+                <path class="soil-chip" d="m13 132 13 1-7 4Zm43 2 14 1-9 5Zm89 3 16-1 9 5-14 2Zm75 2 14-4 12 5-12 4Zm88-6 16 1-9 5-14-2Z"/>
+                <g class="soil-grain"><path d="m75 111 7-4 4 5-6 4Zm35-25 6-6 5 4-5 5Zm52-48 5-5 4 4-5 4Zm37 43 6-4 4 5-7 3Zm49 25 6-5 5 4-6 5Zm40 4 5-3 4 4-6 3ZM47 119l5-5 4 4-5 5Zm145 12 6-5 5 4-6 5Z"/></g>
+            </svg>
         </div>
     </div><!-- /#language-selection-wrapper -->
     
@@ -92,24 +116,34 @@
          ============================================= -->
     <div id="story-primer" class="lesson-stage">
         <div id="lake-wrapper">
-            <div id="lake-decorations-container"> 
-                <!-- decorations like lilypads go here -->
-            </div>
-            <div id="obscured-story-lake" class="primer-lake story-lake"> <!-- the layer that obscures the cards -->
-            </div>
-                <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
-                    <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    </li>
-                    <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                        <!-- the primer shouldn't play audio -->
-                    </li>
-                    <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    </li>
-                </ul><!-- /#story-preview-carousel -->
-            <div id="story-primer-lake" class="primer-lake story-lake">
+            <div id="story-primer-lake" class="primer-lake story-lake" aria-hidden="true"></div>
+            <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
+                <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
+                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                </li>
+                <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
+                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                    <!-- the primer shouldn't play audio -->
+                </li>
+                <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
+                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
+                </li>
+            </ul><!-- /#story-preview-carousel -->
+            <!-- the goal is to make the cards look like they are submerged in water -->
+            <div id="obscured-story-lake" class="primer-lake story-lake" aria-hidden="true"></div>
+            <div id="lake-decorations-container" aria-hidden="true">
+                <svg class="lake-decorations-svg" viewBox="0 0 1192 712" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Curved botanical stems -->
+                    <path d="M235 450 C310 530, 415 510, 465 375 C500 280, 560 230, 775 215" fill="none" stroke="#52B788" stroke-width="14" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M460 390 C540 435, 650 385, 725 275" fill="none" stroke="#52B788" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+                    <path d="M510 475 C630 560, 780 540, 885 435" fill="none" stroke="#52B788" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+                    <!-- Left lilypad -->
+                    <path d="M235 355 A78 72 0 1 0 285 415 L235 385 Z" fill="#52B788" opacity="0.92"/>
+                    <!-- Upper-right lilypad -->
+                    <path d="M775 185 A54 48 0 1 0 818 220 L775 198 Z" fill="#52B788" opacity="0.92"/>
+                    <!-- Lower-right lilypad -->
+                    <path d="M905 420 A68 62 0 1 0 855 462 L905 435 Z" fill="#52B788" opacity="0.92"/>
+                </svg>
             </div>
         </div>
 
@@ -265,7 +299,10 @@
                 <div id="story-stage-wrapper" class="story-area">
                     <div class="picture-frame">
                         <img class="story-stage-pic" alt="" />
-                        <button class="story-card-play-btn">
+                        <button class="story-card-play-btn" aria-label="Replay scene">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
+                            </svg>
                         </button>
                     </div>
                     <!-- One dot per sentence: lights up while spoken, tap to replay -->

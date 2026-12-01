@@ -1117,7 +1117,10 @@ function goToStage(stageId) {
 
   STAGE_IDS.forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.classList.toggle('flow-active', id === stageId);
+    if (el) {
+      el.classList.remove('active');
+      el.classList.toggle('flow-active', id === stageId);
+    }
   });
 
   if (stageId === 'test-review-wrapper') reviewNextBtn?.classList.add('unlocked');
@@ -1296,11 +1299,12 @@ function restartLessonFlow() {
    12. EVENT WIRING & UPDATE #3 SCREENS
    ============================================================ */
 function setupMainMenuAndLanguage() {
-  const menuItems = Array.from(document.querySelectorAll('#main-menu-wrapper .menu-item'));
-  menuItems.forEach((item) => {
-    onActivate(item, () => {
-      const next = item.dataset.nextStage || 'story-primer';
-      goToStage(next);
+  const mainMenu = document.getElementById('main-menu');
+  const englishOrbs = Array.from(document.querySelectorAll('#main-menu-wrapper .orb-en'));
+  englishOrbs.forEach((orb) => {
+    onActivate(orb, () => {
+      mainMenu?.classList.remove('active');
+      goToStage(orb.dataset.nextStage || 'language-selection-wrapper');
     });
   });
 
@@ -1312,10 +1316,6 @@ function setupMainMenuAndLanguage() {
       const seedWrapper = clone.querySelector('.language-seed-wrapper');
       const seedImg = clone.querySelector('.language-seed-img');
       const seedLabel = clone.querySelector('.language-seed-label');
-
-      if (seedImg) {
-        setImgWithFallback(seedImg, 'images/visuals/seed.png', 'sun');
-      }
 
       if (seedWrapper) {
         onActivate(seedWrapper, () => {
@@ -1360,6 +1360,7 @@ function setupVocabEvents() {
 function setupStoryEvents() {
   bindThreeSlotCarousel(previewCarousel, {
     onStep: (dir) => rotatePreview(previewIndex + dir),
+    onActivate: () => playSceneTeaser(previewIndex),
     onPlay: () => playSceneTeaser(previewIndex)
   });
 
@@ -1368,11 +1369,17 @@ function setupStoryEvents() {
       const target = storyIndex + dir;
       if (target >= 0 && target < STORY.scenes.length) showStoryScene(target);
     },
+    onActivate: () => narrateScene(storyIndex),
     onPlay: () => narrateScene(storyIndex)
   });
 
   if (storyStagePlayBtn) {
-    onActivate(storyStagePlayBtn, () => narrateScene(storyIndex));
+    onActivate(storyStagePlayBtn, (e) => {
+      e.stopPropagation();
+      storyStagePlayBtn.classList.add('playing');
+      setTimeout(() => storyStagePlayBtn.classList.remove('playing'), 900);
+      narrateScene(storyIndex);
+    });
   }
 
   if (storyScenePrevBtn) {
