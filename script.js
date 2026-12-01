@@ -1244,6 +1244,21 @@ function setupStageNav() {
   storyNextBtn?.addEventListener('click', () => goToStage('listening-test'));
   reviewNextBtn?.addEventListener('click', () => goToStage('diagnostic-stage'));
   diagnosticRestartBtn?.addEventListener('click', restartLessonFlow);
+
+
+
+     // Main menu: tapping the lily pad starts the lesson
+  const mainMenu = document.getElementById('main-menu');
+  document.getElementById('menu-english-btn')?.addEventListener('click', () => {
+    document.body.classList.remove('menu-open');
+    mainMenu?.classList.add('leaving');
+    goToStage('story-primer');
+  });
+
+
+
+
+   
   document.body.classList.add('guided-flow');
   // No auto-narration on load: browsers block audio before the first tap.
   lessonStages.forEach((stage) => stage.classList.toggle('flow-active', stage.id === lessonStageIds[0]));
