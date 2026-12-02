@@ -15,6 +15,7 @@ Below is a list of a few competitors to us:
 - Finding Your Mandarin Voice (Rita Chinese)
 - Mandarin Companion
 - ELSA Speak
+- Pimsleur
 
 ## What Was Built
 
