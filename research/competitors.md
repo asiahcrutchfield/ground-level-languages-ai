@@ -32,7 +32,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -63,7 +63,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -94,7 +94,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -125,7 +125,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -156,7 +156,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -187,7 +187,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
@@ -218,7 +218,7 @@
 
 ### Teaching Approach
 - **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned?):**
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
 
 ### Scalability
 - **Unwritten & Low-Resource Languages:**
