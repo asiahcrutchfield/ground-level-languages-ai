@@ -273,35 +273,54 @@
 
 ## Pimsleur
 
-### Link(s)
+> **Research status:** Drafted from web research on 2026-12-06 (company pages, app-store listings, a Wikipedia course table, two academic papers, and independent reviews). Many reviews are affiliate or competitor blogs, so claims are marked **(company claim)**, **(reviewer)**, or **(not confirmed)**. The team should still read real user reviews (Reddit, Trustpilot, App Store) before finalizing, as the template asks.
 
+### Link(s)
+- Official Website: [Pimsleur](https://www.pimsleur.com)
+- Method page: [The Pimsleur Method](https://www.pimsleur.com/the_pimsleur_method)
+- Free first lesson: [Try Pimsleur for Free](https://www.pimsleur.com/free-lesson/)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Learn to *speak* a new language through short (~30 minute) audio lessons, with a first conversation in the very first lesson **(company claim)**. Marketed as hands-free (driving mode) and usable offline.
+- **Target Audience:** Adult beginners with a practical goal, such as travel ("Spanish for your trip to Mexico") or fitting study into a daily routine (commuting, chores).
+- **Onboarding:** Not tested hands-on yet. The site offers a free first lesson, and one source mentions a roughly 7-day free trial **(not confirmed)**. A team member should try the free lesson and add screenshots.
+- **Marketing Methods:** Not researched in detail. Many of the reviews we found are affiliate or competitor blogs, which suggests heavy affiliate marketing **(inference)**.
 
 ### Design
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Audio-first. The core lesson is a recorded audio track, so there is little on screen. The app adds optional practice activities (flash cards, quick match, speed round, reading, a speaking mode) **(reviewer; names vary by source)**. No detailed screen-by-screen description was found **(not confirmed)**.
+- **Pressure & Gamification (e.g., streaks and notifications):** No streak feature was mentioned in any source we found, but this is **not confirmed**. Pressure comes mainly from being asked to answer aloud in a short pause. Speed round and quick match add game-like review.
+- **Icons & Visuals:** Minimal. A reviewer noted there are almost no visuals or exercises in the audio-only version, and Pimsleur's own marketing says it skips matching words and images on screen.
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** Low reliance on *written* text, but high reliance on the learner's own language *spoken*. An English-speaking instructor introduces the first conversation and explains new material in English, so the learner stays in their first language (L1). Reading lessons are supplementary: for Mandarin, reviewers say pinyin is taught up to level 5 with almost no characters.
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Both together. Speaking and listening come before reading and writing. The learner is asked to produce a phrase *before* hearing the answer (the "principle of anticipation").
+- **Sound Breakdown:** Limited. New phrases are built up piece by piece, often from the end backward so the intonation is kept, then repeated many times with native audio. Reviewers say tones and sounds are not explained: one forum user complained that the course never states there are four tones, and another says the audio lessons do not tell you whether your pronunciation was right. Pimsleur advertises an AI pronunciation tool **(company claim)**. Independent opinion on it is mixed.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Paul Pimsleur's principles: *graduated interval recall* (prompting recall at growing intervals), the *principle of anticipation*, and *core vocabulary* (a small set of high-use words repeated heavily instead of rote memorizing a long list).
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** Mixed evidence. Pimsleur's own site claims the schedule moves material into long-term memory **(company claim)**. In the 1967 description the intervals run from 5 seconds up to 2 years. An independent paper (CALICO) found that a *uniform* delay produced higher retention than a graduated one, and a TESOL working paper argues that recalls can feel abrupt and that recalled items are not necessarily used in context. Common reviewer complaints: limited vocabulary, little explicit grammar, little reading and writing, and repetitive or sleepy lessons. Praise: strong speaking and listening habits and good imitation practice.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Wide but fully produced by hand. Sources give about 50 to 59 languages, including some smaller ones (Haitian Creole, Eastern Armenian, Twi). Each course needs professionally recorded native audio *plus* English narration, so every course is built for English speakers. We found **no evidence** of any course for an unwritten or oral-only language. All the languages we saw have writing systems.
 
 ### Ground Level Languages Comparison
 - **What We Do Better:**
+  - **Zero first-language dependence at Level 0.** Pimsleur keeps an English narrator giving translations and instructions, while we use pictures and sound only, so the learner never leaves the target language.
+  - **We break sounds down; Pimsleur mostly imitates whole phrases.** We split words into consonants, vowels, syllables and humming melody. Reviewers say Pimsleur never explains tones or sounds, so learners must work them out alone.
+  - **Visual sound feedback.** We show waveform shapes and a calm badge. The audio lessons of Pimsleur give no feedback on whether a sound was right.
+  - **A path to unwritten languages.** Our modules need only native audio plus simple pictures, with no English narration track and no script.
 - **What Needs Improvement:**
-- **Additional Comments:**
+  - **No spaced review.** Pimsleur's core strength is scheduled recall (even though its evidence is mixed). Our flow is a single pass, and results disappear when the page closes.
+  - **No real conversation yet.** Pimsleur teaches useful phrases from lesson one. We teach 5 words and one short story.
+  - **Needs a screen.** Pimsleur works hands-free (driving mode, offline). Our app needs the learner to look at pictures and tap.
+  - **Small content.** We have one story and one language, against hundreds of lessons and 50+ languages.
+  - **Weaker speaking feedback.** Ours compares coarse volume shapes. Pimsleur markets AI feedback, which we should test before assuming it is better.
+- **Additional Comments:** Pimsleur is our closest competitor on *listening and speaking before reading*, but it takes the opposite route on language: it relies on spoken first-language (English) instruction, while we use pictures only. Note that `research/value_proposition.md` currently groups Pimsleur with apps that rely on "reading, rules, or translations from the very first screen". Our research suggests a more accurate wording is "spoken first-language translation and no explicit sound explanation", so that line may need to be reworded.
+
+### Sources
+- Pimsleur: [The Pimsleur Method](https://www.pimsleur.com/the_pimsleur_method) and [memory and retention](https://www.pimsleur.com/blog/memory-and-language-learning-how-pimsleur-helps-you-retain-what-you-learn/) (company claims)
+- [Pimsleur Language Programs (Wikipedia)](https://en.wikipedia.org/wiki/Pimsleur_Language_Programs) and [Pimsleur on the App Store](https://apps.apple.com/us/app/pimsleur-language-learning-app/id1405735469)
+- Research: [CALICO retention study (UVic)](https://www.uvic.ca/humanities/germanicslavic/assets/docs/RetentionCalico.pdf) and [TESOL working paper (HPU, 2016)](https://hpu.edu/research-publications/tesol-working-papers/2016/08ChoeTaiAnn.pdf)
+- Reviews: [VICE](https://vice.com/en/article/pimsleur-review), [FluentU](https://www.fluentu.com/blog/reviews/pimsleur-review/), [Trustpilot](https://es.trustpilot.com/review/www.pimsleur.com), [HSK Lord (Mandarin)](https://hsklord.com/blog/pimsleur-chinese-review), [Chinese-Forums thread](https://chinese-forums.com/forums/topic/1971-pimsleur-tapes), [Copycat Cafe (Italian, 2026)](https://copycatcafe.com/blog/pimsleur-italian-review)
