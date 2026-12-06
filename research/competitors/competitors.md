@@ -52,8 +52,8 @@
 ## The Mimic Method
 
 ### Link(s)
-- Official Website: [https://mimicmethod.com](https://mimicmethod.com)
-- YouTube Channel: [https://youtube.com](https://youtube.com)
+- Official Website: [The Mimic Method](https://mimicmethod.com)
+- YouTube Channel: [The Mimic Method YouTube](https://www.youtube.com/@MimicMethod)
 
 ### Marketing
 - **Main Promise/Hook:** Learn to speak any language with a native-like accent and understand fast natural speech.
@@ -99,6 +99,7 @@
     - **Lower Friction & Technical Barrier:** Delivering phonetic ear training without overwhelming casual learners with heavy IPA jargon or 7.5-minute instructional videos upfront.
     - **More Engaging UI:** Ground Level Languages uses a nature-inspired user interface so users feel calmer and more receptive to non-traditional language learning activities.
     - **Lower Price & Faster Time-to-Value:** Undercutting the steep $350/year paywall and bridging sound drills into usable, everyday meaning sooner.
+    - **No Translations:** Even though the Mimic Method isn't primarily focused on teaching meaning, they still use it to satisfy the curiosity of the user. Ground Level Langauges avoids it entirely so as to not distract or build bad habits in the user.
 - **What Needs Improvement:**
     - **No Physical Training:** Unlike The Mimic Method, we currently lack an engaging, user-friendly way to teach technical mouth and tongue movements without relying on explicit written instruction.
 - **Additional Comments:** The Mimic Method is the closest direct competitor to what Ground Level Languages is building, though its highly technical presentation creates a barrier for mainstream learners.
@@ -145,37 +146,54 @@
 ## Finding Your Mandarin Voice (Rita Chinese)
 
 ### Link(s)
-
+- Official Website: [Find Your Mandarin Voice](https://ritachinese.com/)
+- Official YouTube Channel: [Rita Mandarin Chinese](https://www.youtube.com/@RitaChinese)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Gain a near-perfect Mandarin accent in less than 90 days and hear native speakers clearly—even without prior Mandarin or Chinese character knowledge—using her 4-step **"Tongue Fu" Method**.
+- **Target Audience:** Mandarin learners ranging from total beginners to advanced students who want to improve their pronunciation and listening comprehension.
+- **Onboarding:** Users land on a sales/splash page outlining the 4-step method, social proof ("900+ people"), creator credentials, and links to her Pronunciation Masterclass, 2027 FYMV Bootcamp, Free E-Book, and Unfiltered Chinese Club before enrolling.
+- **Marketing Methods:** Content marketing through her [Rita Mandarin Chinese YouTube channel](https://www.youtube.com/@RitaChinese), free e-book lead magnets, and social media pages.
 
 ### Design
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Hosted on Teachable (`ritachinese.teachable.com`), using a standard two-column course layout: a scrollable lesson sidebar on the left (`C0L1`, `C1L5`, etc.) and a main content pane on the right containing the lesson video, playable `.mp3` loop drills, `.m4a` quiz audio clips, a multiple-choice quiz card, and a student comment section.
+- **Pressure & Gamification (e.g., streaks and notifications):** The course has no push notifications, points, or streak counters. It is a self-paced asynchronous video course with only a `XX% COMPLETE` progress bar at the top of the left sidebar.
+- **Icons & Visuals:** Minimal symbology; relies primarily on text labels, module codes (`C1L5`), and standard Teachable navigation buttons (`Previous Lesson`, `Complete and Continue`).
+
+![Finding Your Mandarin Voice Splash Page](research/competitors/screenshots/finding_your_mandarin_voice/splash_page.png)
+![Finding Your Mandarin Voice Lesson Layout](research/competitors/screenshots/finding_your_mandarin_voice/lesson_layout.png)
+![Finding Your Mandarin Voice Quiz and Drills](research/competitors/screenshots/finding_your_mandarin_voice/lesson_layout_2.png)
+![Finding Your Mandarin Voice Comment Section](research/competitors/screenshots/finding_your_mandarin_voice/lesson_layout_3.png)
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** Although designed for Mandarin learners of all backgrounds, all video explanations, on-screen annotations (e.g., `"Dada"`), and quiz prompts are in English, requiring at least basic English proficiency. Even though the course emphasizes sound, Pinyin and numerical tone-pair notation (e.g., `22 11 22 44`) are introduced early and explicitly discussed in introductory lessons (`C0L3`–`C0L4`).
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Trains listening and pronunciation simultaneously, as accurate mimicry of the loop drills requires hearing subtle pitch and articulation contrasts first.
+- **Sound Breakdown:** Extremely thorough bottom-up progression:
+  1. Individual tones and tone pairs taught through **humming** to isolate pitch contours from consonants and vowels.
+  2. Vowels slowly introduced and layered onto tones.
+  3. Consonants introduced and combined with vowels and tones.
+  4. Full words introduced.
+  5. Phrases and sentences introduced.
+  6. Bonus practice sections using real Chinese TV show clips and tongue twisters.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Snappy, well-edited lecture videos with clear articulatory explanations, downloadable `.mp3` loop drills, and static multiple-choice listening quizzes (`.m4a` clips paired with numerical tone options), plus an active community comment thread under each lesson.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** From personal experience (completing 97% of the course after prior pronunciation practice), the pedagogy is well-structured—especially the humming exercises for isolating tones, which was a novel and effective technique. Testimonials and student comments on YouTube and Teachable show strong pronunciation gains for consistent learners; while my own accent did not change dramatically (largely due to inconsistent practice), the course builds strong auditory awareness.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Very low scalability as a product because it is custom-filmed and tailored specifically to Mandarin phonology and Pinyin. While the humming-first concept could theoretically be adapted to other tonal languages, every lesson requires manual video production and script design.
 
 ### Ground Level Languages Comparison
 - **What We Do Better:**
+  - **Zero Text & Language Independence:** Eliminates English video lectures, Pinyin, and numerical tone labels (`22 44 11`), making the app accessible to non-English speakers and scalable to unwritten or low-resource languages.
+  - **Interactive Ear Training & Live Feedback:** Replaces static multiple-choice audio quizzes with interactive, zero-text acoustic breakdowns, stripped `TorchCREPE` humming tracks, and live microphone recording with visual comparison.
+  - **Automated Acoustic Pipeline:** Uses AI forced alignment and pitch extraction (`MMS_FA` + `TorchCREPE`) to isolate phonemes, syllables, and pitch contours automatically rather than relying on manually filmed and edited video lectures.
 - **What Needs Improvement:**
-- **Additional Comments:**
+  - **Curriculum Progression Depth:** Rita's step-by-step progression from isolated humming to tone pairs, vowels, consonants, and connected TV speech is far deeper than Ground Level Languages' current Level 0 prototype.
+  - **Physical Articulatory Guidance:** Like The Mimic Method, Rita's mouth-shape demonstrations ("Tongue Fu") give learners concrete physical guidance on tongue and lip placement that our abstract visual shapes do not yet provide.
+- **Additional Comments:** Shares our core philosophy of isolating pitch via humming before tackling full words, but its reliance on English instruction, Pinyin, and static Teachable quizzes limits accessibility and active feedback.
 
 ---
 
