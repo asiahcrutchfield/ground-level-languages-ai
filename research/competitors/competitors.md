@@ -207,7 +207,7 @@
 - **Main Promise/Hook:** Learn Chinese vocabulary twice as fast as flashcards and build automatic reading fluency through enjoyable, easy-to-read graded stories without translating in your head.
 - **Target Audience:** Adult beginner to lower-intermediate Mandarin learners who already know at least 150–450 basic Chinese characters and want sustained, comprehensible extensive reading rather than isolated textbook drills.
 - **Onboarding:** Prospective readers take a quick online level assessment or open free book samples on the website to test whether Breakthrough (150 characters), Level 1 (300 characters), or Level 2 (450 characters) fits their current character knowledge before purchasing print, e-book, or Pleco editions.
-- **Marketing Methods:** Content and community marketing driven by the You Can Learn Chinese podcast, educational blog articles on reading strategy and Chinese learning apps, and active participation in online learner communities such as Reddit (r/ChineseLanguage).
+- **Marketing Methods:** Content and community marketing driven by the You Can Learn Chinese podcast, and educational blog articles on reading strategy and Chinese learning apps.
 
 ### Design
 - **Screen Layout:** Primarily a book-based reading layout available in physical paperback, Kindle/e-book, and Pleco reader formats rather than a standalone interactive app. Pages present uninterrupted Chinese narrative text with numbered footnotes for new vocabulary, an end-of-book glossary, and occasional black-and-white spot illustrations.
