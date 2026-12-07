@@ -307,17 +307,16 @@
 
 ### Ground Level Languages Comparison
 - **What We Do Better:**
-  - **Zero first-language dependence at Level 0.** Pimsleur keeps an English narrator giving translations and instructions, while we use pictures and sound only, so the learner never leaves the target language.
-  - **We break sounds down; Pimsleur mostly imitates whole phrases.** We split words into consonants, vowels, syllables and humming melody. Reviewers say Pimsleur never explains tones or sounds, so learners must work them out alone.
-  - **Visual sound feedback.** We show waveform shapes and a calm badge. The audio lessons of Pimsleur give no feedback on whether a sound was right.
-  - **A path to unwritten languages.** Our modules need only native audio plus simple pictures, with no English narration track and no script.
+  - **Zero First-Language Dependence at Level 0:** Pimsleur relies continuously on an English narrator giving translations and instructions, whereas Ground Level Languages uses concrete pictures and native sound only so the learner never leaves the target language.
+  - **Sub-Word Acoustic Breakdown:** Splits words into isolated consonants, vowels, syllables, and stripped humming melodies (`MMS_FA` + `TorchCREPE`), whereas Pimsleur mostly relies on whole-phrase imitation and reviewers note it never explains tones or sounds.
+  - **Visual Sound Feedback:** Displays interactive waveform shapes and calm botanical feedback badges, whereas Pimsleur's core audio lessons give no feedback on whether a spoken sound matched the target.
+  - **Path to Unwritten Languages:** Requires only native audio recordings and simple concrete pictures, avoiding scripted English narration tracks and written bilingual courses.
 - **What Needs Improvement:**
-  - **No spaced review.** Pimsleur's core strength is scheduled recall (even though its evidence is mixed). Our flow is a single pass, and results disappear when the page closes.
-  - **No real conversation yet.** Pimsleur teaches useful phrases from lesson one. We teach 5 words and one short story.
-  - **Needs a screen.** Pimsleur works hands-free (driving mode, offline). Our app needs the learner to look at pictures and tap.
-  - **Small content.** We have one story and one language, against hundreds of lessons and 50+ languages.
-  - **Weaker speaking feedback.** Ours compares coarse volume shapes. Pimsleur markets AI feedback, which we should test before assuming it is better.
-- **Additional Comments:** Pimsleur is our closest competitor on *listening and speaking before reading*, but it takes the opposite route on language: it relies on spoken first-language (English) instruction, while we use pictures only. Note that `research/value_proposition.md` currently groups Pimsleur with apps that rely on "reading, rules, or translations from the very first screen". Our research suggests a more accurate wording is "spoken first-language translation and no explicit sound explanation", so that line may need to be reworded.
+  - **Spaced Recall & Review Persistence:** Pimsleur's core strength is scheduled interval recall, whereas our current browser prototype runs a single session without persistent spaced-repetition scheduling.
+  - **Practical Conversational Utility:** Pimsleur gets learners speaking usable conversational phrases in Lesson 1, whereas our current Level 0 prototype covers 5 primer words and one short story.
+  - **Screen-Free Portability:** Pimsleur supports hands-free audio learning (e.g., while driving or walking), whereas our visual-sensory interface requires looking at and tapping a screen.
+  - **Curriculum Breadth & Live AI Scoring:** Pimsleur offers hundreds of lessons across 50+ languages alongside an AI pronunciation tool, whereas our prototype has one Level 0 story and uses a coarse waveform-envelope proxy rather than live phoneme scoring.
+- **Additional Comments:** Pimsleur is our closest competitor on *listening and speaking before reading*, but takes the opposite route on meaning—relying on spoken first-language (English) narration rather than concrete visual anchoring.
 
 ### Sources
 - Pimsleur: [The Pimsleur Method](https://www.pimsleur.com/the_pimsleur_method) and [memory and retention](https://www.pimsleur.com/blog/memory-and-language-learning-how-pimsleur-helps-you-retain-what-you-learn/) (company claims)
