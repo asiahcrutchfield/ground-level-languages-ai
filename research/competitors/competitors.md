@@ -200,74 +200,85 @@
 ## Mandarin Companion
 
 ### Link(s)
-
+- Official Website: [Mandarin Companion](https://mandarincompanion.com/)
+- Official Podcast / Media Channel: [You Can Learn Chinese Podcast (hosted by co-founders Jared Turner and John Pasden)](https://mandarincompanion.com/you-can-learn-chinese-podcast/)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Learn Chinese vocabulary twice as fast as flashcards and build automatic reading fluency through enjoyable, easy-to-read graded stories without translating in your head.
+- **Target Audience:** Adult beginner to lower-intermediate Mandarin learners who already know at least 150–450 basic Chinese characters and want sustained, comprehensible extensive reading rather than isolated textbook drills.
+- **Onboarding:** Prospective readers take a quick online level assessment or open free book samples on the website to test whether Breakthrough (150 characters), Level 1 (300 characters), or Level 2 (450 characters) fits their current character knowledge before purchasing print, e-book, or Pleco editions.
+- **Marketing Methods:** Content and community marketing driven by the You Can Learn Chinese podcast, educational blog articles on reading strategy and Chinese learning apps, and active participation in online learner communities such as Reddit (r/ChineseLanguage).
 
 ### Design
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Primarily a book-based reading layout available in physical paperback, Kindle/e-book, and Pleco reader formats rather than a standalone interactive app. Pages present uninterrupted Chinese narrative text with numbered footnotes for new vocabulary, an end-of-book glossary, and occasional black-and-white spot illustrations.
+- **Pressure & Gamification (e.g., streaks and notifications):** Zero gamification, streaks, points, or push notifications; the experience is completely self-paced and designed for relaxed, immersive reading.
+- **Icons & Visuals:** Traditional book typography with custom cover art and minimal black-and-white chapter illustrations; digital Pleco editions use standard dictionary tap-lookup and flashcard interfaces.
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** 100% text-first—stories are written entirely in Simplified or Traditional Chinese characters without full-sentence English translations or Pinyin above every line. However, new words are defined via English translations and Pinyin in page footnotes and glossaries (or instant English pop-ups in Pleco), meaning learners still rely on L1 English definitions and character literacy to decode unfamiliar vocabulary.
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Reading first—listening and speaking are not part of the core product.
+- **Sound Breakdown:** None. Companion audiobooks are sold separately on platforms like Audible and iTunes for Level 1 and other titles, but audio is not synchronized with the text and offers no phoneme, tone, or humming breakdown.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Extensive reading and Comprehensible Input (Krashen-inspired), restricting each story to a strict core character budget (150, 300, or 450 characters) so learners encounter familiar words and grammar patterns repeatedly in context (roughly 95%+ known vocabulary) while adapting classic Western plots (e.g., Sherlock Holmes, The Secret Garden) or original dramas.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** High retention for character recognition and reading speed. Independent readability research cited by the company confirms consistent grading across its tiers, and learners on Reddit and review sites frequently praise the series as the first full-length Chinese books they could read smoothly without constant dictionary interruptions. Common limitations noted by reviewers are that the catalog caps out at 450 core characters, does not align strictly with HSK word lists, and offers no integrated listening or speaking practice.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Zero scalability to unwritten or oral-only languages because the entire pedagogy depends on standardized Chinese orthography, manually edited character-budget manuscripts, and written glossaries.
 
 ### Ground Level Languages Comparison
-- **What We Do Better:**
-- **What Needs Improvement:**
-- **Additional Comments:**
+- **What We Do Better:** 
+    - **True Level 0 Access Without Literacy:** Mandarin Companion requires learners to know at least 150 Chinese characters before starting Breakthrough Level, whereas Ground Level Languages eliminates characters, Pinyin, and English glossaries so total beginners acquire spoken sounds first.
+    - **Integrated Audio-Visual & Acoustic Parsing:** Mandarin Companion separates audio into unsynchronized audiobooks with zero phonetic guidance, whereas Ground Level Languages pairs native speech directly with visual anchors, phoneme alignment (MMS_FA), and stripped humming contours (TorchCREPE).
+    - **Culture-Free Concrete Anchoring:** While Mandarin Companion adapts Western novels and human social dramas, Ground Level Languages uses universal animal-POV sensory narratives that avoid cultural background knowledge and abstract human concepts.
+- **What Needs Improvement:**  
+    - **Multi-Tier Curriculum Depth & Narrative Length:** Mandarin Companion provides book-length stories across three clearly calibrated progression tiers (150, 300, and 450 core characters) with controlled vocabulary density, whereas our current Level 0 prototype consists of a single short story and 5 primer words.
+- **Additional Comments:** Mandarin Companion demonstrates how powerful controlled repetition inside an engaging story is for adult retention, validating our graded-story approach—while highlighting the gap for learners who cannot yet read characters and need ear training first.
 
 ---
 
 ## ELSA Speak
 
 ### Link(s)
-
+- Official Website: [ELSA Speak](https://elsaspeak.com/en)
+- Official YouTube Channel: [ELSA Speak YouTube](https://www.youtube.com/@ELSAspeakglobal)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Speak English like a native speaker and boost fluency, pronunciation accuracy, and exam scores (IELTS, TOEFL, TOEIC) through real-time AI speech coaching.
+- **Target Audience:** Non-native adult English learners—including job seekers, corporate professionals, university students, and standardized test takers—seeking accent reduction and conversational confidence.
+- **Onboarding:** New users select their native language, English proficiency level, learning goals (e.g., career, travel, exam prep), and preferred target accent (American, British, or Australian), followed by a 16-sentence pronunciation assessment test that generates an instant percentage score (ELSA Pronunciation Score) and personalized study path before prompting a 7-day free trial or subscription ($64.99–$159.99/year depending on tier and promotions).
+- **Marketing Methods:** Heavy digital performance marketing, regional localized websites and seasonal sales (e.g., Taiwan promotions), influencer/YouTube tutorials, B2B institutional partnerships with schools and corporations, and freemium app-store acquisition.
 
 ### Design
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Dark navy/purple mobile app interface organized around a bottom navigation bar (Home/Learning Path, Coach, Discover, Progress). Lesson screens display the target English sentence at the top, IPA phonetic transcription underneath, a central microphone button to record speech, and instant color-coded feedback highlighting individual phonemes in green (accurate), yellow (close), or red (needs work).
+- **Pressure & Gamification (e.g., streaks and notifications):** High gamification and feedback pressure, featuring daily streaks, XP/points, progress percentage meters, daily reminder push notifications, and strict red/yellow/green pronunciation grading that can feel punitive when scores drop.
+- **Icons & Visuals:** Modern edtech UI combining standard digital icons (microphones, speakers, trophies, flames for streaks), IPA phonetic symbols, color-coded phoneme text highlights, and waveform bars.
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** Heavy reliance on written English text, IPA symbols, and bilingual native-language (L1) support. Every prompt is displayed in written English alongside phonetic transcriptions, and users can view bilingual translations and explanations in their native language from Day 1.
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Speaking first (or simultaneous listen-and-repeat)—the core loop centers on reading a prompt aloud into the microphone for AI scoring, supplemented by minimal-pair listening exercises where users distinguish similar sounds.
+- **Sound Breakdown:** Granular phoneme-level breakdown for English. The AI segments user speech into individual consonants, vowels, word stress, intonation, and fluency metrics, letting users tap red-highlighted IPA symbols to hear the model sound and see written tips on tongue and lip placement.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Proprietary Automatic Speech Recognition (ASR) trained specifically on non-native English accents, paired with bite-sized pronunciation drills, minimal-pair discrimination, spaced review, a Speech Analyzer for open-ended speaking, and generative AI role-play scenarios.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** Mixed to positive depending on learner goals. Many Reddit and App Store users report noticeable awareness of specific fossilized pronunciation errors within weeks of daily 10–15 minute practice. However, numerous reviewers—including native English speakers and accent coaches—complain that the scoring algorithm is overly rigid, penalizes natural fast connected speech, and sometimes gives inconsistent ratings or vague tips on how to physically fix a sound.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Very low scalability outside English. ELSA's core value relies on proprietary acoustic models trained on massive labeled datasets of non-native English speech and detailed IPA/orthographic curricula, making it unviable for unwritten, oral-only, or low-resource languages.
 
 ### Ground Level Languages Comparison
-- **What We Do Better:**
+- **What We Do Better:** 
+    - **Zero-Text Ear Training Without L1 Reading Interference:** ELSA forces learners to read written sentences and IPA symbols from the very first screen, triggering native reading habits, whereas Ground Level Languages removes all text and IPA so adults train pure auditory perception first.
+    - **Low-Pressure Perceptual Grounding Over Punitive Scoring:** ELSA's strict red/yellow error flags, percentage grades, and streaks frequently frustrate learners, whereas Ground Level Languages uses calm, non-punitive 2-choice auditory discrimination and botanical visual feedback.
+    - **Language-Agnostic Scalability:** ELSA only teaches English and requires massive proprietary training corpora, whereas Ground Level Languages uses open-source alignment and pitch tools (MMS_FA + TorchCREPE) and zero-text visual anchoring that work even for unwritten languages like Taiwanese Hokkien or Ainu.
 - **What Needs Improvement:**
-- **Additional Comments:**
+    - **Live Phoneme-Level Pronunciation Scoring:** ELSA excels at pinpointing exactly which consonant or vowel a learner mispronounced in real time, whereas our current prototype uses a coarse waveform-envelope comparison rather than true live phoneme accuracy scoring.
+    - **Structured Minimal-Pair & Speaking Curriculum:** ELSA offers 8,000+ structured drills across minimal pairs, stress, and conversational role-play, whereas our current prototype covers only a single Level 0 module without progressive speaking stages.
+- **Additional Comments:** ELSA Speak represents the commercial benchmark for AI pronunciation feedback, making it an ideal contrast for Update #4: while ELSA relies on text, IPA, and rigid speaking scores for English only, Ground Level Languages proves the value of a zero-text, listening-first foundation across any spoken language.
 
 ---
 
