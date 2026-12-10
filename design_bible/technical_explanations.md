@@ -60,7 +60,7 @@ The preceding sections describe the project's technical goals. This section reco
 
 The frontend is plain HTML, CSS, and JavaScript. On startup, `script.js` renders embedded fallback vocabulary, then asynchronously fetches `lesson_data.json` and `assessment_data.json`. It plays local audio, captures microphone input, decodes audio with Web Audio, and calculates assessment values in JavaScript.
 
-There is **no live backend server, model API, learner account, or persistent score store** in the current app. Results, response times, recordings, and derived peaks stay in page memory. Recordings are not sent to a server.
+There is **no live backend server, model API, or learner account** in the current app. The only model the app runs is the on-device phoneme recognizer for pronunciation scoring (see *Pronunciation Similarity*). Listening results (right/wrong and response time) and pronunciation match scores are saved in the browser's `localStorage` so the team can export them as a CSV with the `?research` panel; they are never sent to a server. Recordings and derived peaks stay in page memory only and are not saved or sent anywhere.
 
 [`gll_intro_to_ai.ipynb`](../gll_intro_to_ai.ipynb) is a separate offline Colab pipeline that prepares static lesson assets; the website does not call its models at runtime, and they do not score learner recordings:
 
@@ -90,24 +90,25 @@ The guided round has 3 trials, so its completed score is `correct_trials / 3`. A
 
 ### Pronunciation Similarity
 
-The current frontend uses a waveform-envelope proxy. It does **not** run forced alignment, phoneme recognition, or pitch scoring on learner recordings.
+The frontend scores a recording by **which sounds were said**, using a phoneme-recognition model that runs on the learner's device (`script.js`, section 6b).
 
-1. On recording stop, Web Audio decodes the microphone audio, resamples it to **16 kHz mono**, and JavaScript encodes a 16-bit PCM WAV Blob.
-2. It extracts **28 normalized waveform-envelope peaks** from the user recording and target audio. Each peak is the maximum absolute sample amplitude in one temporal chunk, normalized by the largest peak; values have a `0.14` minimum floor for display and comparison.
-3. It computes mean absolute difference and converts that to similarity:
+1. On recording stop, Web Audio decodes the microphone audio, resamples it to **16 kHz mono**, and JavaScript encodes a 16-bit PCM WAV Blob. The 28 waveform-envelope peaks are still extracted, but only to draw the waveform bars; they are not used for scoring.
+2. **Phoneme recognition:** [`onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX`](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX) (Apache-2.0; ONNX export of Meta's `facebook/wav2vec2-lv-60-espeak-cv-ft`, fine-tuned on multilingual Common Voice with espeak IPA labels) runs in the browser through [Transformers.js](https://huggingface.co/docs/transformers.js) 4.3.2 (WASM, `q4` weights, ~240 MB). It is loaded lazily when the learner reaches the Listening Test and cached by the browser, so later visits do not download it again. Greedy CTC decoding turns the attempt into a list of sounds, e.g. `k æ t`. **The audio never leaves the device**; only the model files are downloaded (from the jsDelivr and Hugging Face CDNs).
+3. **Comparison:** the heard sounds are compared with the lesson item's `reference_phonemes` (e.g. `"cat": "k æ t"`) using a weighted edit distance. Similar sounds cost less than different ones: nearby vowels (by position on a vowel chart), voicing pairs (`t`/`d`), stop vs affricate (`d`/`dʒ`), `r`/`ɹ`. A missing or extra sound costs `0.7`.
 
    ```text
-   difference = (1 / 28) × Σ |user_peak[i] − target_peak[i]|
-   similarity = max(0, 1 − difference)
+   match = max(0, 1 − weighted_edit_cost / number_of_reference_sounds)
    ```
 
-4. Similarity **≥ 0.82** triggers the positive Review badge. The Diagnostic pronunciation bar displays the mean similarity across the two recorded attempts in the round.
+4. Match **≥ 0.80** (`PRONUNCIATION_PASS_SCORE`) triggers the positive Review badge. The Diagnostic pronunciation bar displays the mean match across the recorded attempts. Each attempt's heard and expected sounds are saved with the score (`heard_phonemes`, `expected_phonemes` CSV columns).
 
-This compares coarse timing and amplitude envelopes. It cannot verify that the right phonemes were spoken, localize a substitution, or accurately evaluate pitch. A high value should not be interpreted as validated pronunciation accuracy.
+Calibration (Windows text-to-speech voices, including a Russian-accented voice reading English): the same word in a clear voice scored 0.83–1.00, unrelated words 0.00–0.45 (e.g. *banana* → *cat* 0.00), humming or silence 0.00, and an accented *dog* (`d o k`) 0.60. **Known limit:** vowel minimal pairs can still pass (*cot* → *cat* 0.86), because the model's vowel labels vary between voices. Consonant and different-word errors are caught reliably.
+
+**Other languages:** nothing in the scorer is English-specific. For a new or unwritten language, run the same model over a good native recording and store its output as `reference_phonemes`. Items without `reference_phonemes` fall back to transcribing the target audio at runtime (less reliable if that clip is short or noisy). If the model cannot load (e.g. offline on first visit), the attempt is played back but **not scored**, instead of showing a misleading number.
 
 ### Mock Attempts, Aggregation, and Persistence
 
-Pronunciation entries in `assessment_data.json` reference prerecorded samples in `audio/test_bank/mock_attempts/`. If no live recording exists for the active word, JavaScript can use the mock audio to populate the practice/review waveform and preview badge, and can play it from the practice replay control. Mock similarities are **not** appended to `pronunciationScores`, so they do not contribute to the completed recorded-pronunciation average.
+Pronunciation entries in `assessment_data.json` reference prerecorded samples in `audio/test_bank/mock_attempts/`. If no live recording exists for the active word, JavaScript can use the mock audio to populate the practice/review waveform and preview badge, and can play it from the practice replay control. Mock attempts are **not scored** and are not appended to `pronunciationScores`, so they do not contribute to the completed recorded-pronunciation average.
 
 The Diagnostic hearing bar uses the fraction of correct entries in `hearingResults`; its pronunciation bar uses the arithmetic mean of `pronunciationScores`. Values are rendered as visual fills, without numeric text. Both arrays are in-memory only and reset when rounds are initialized or the lesson is restarted.
 
