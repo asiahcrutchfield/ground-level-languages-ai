@@ -1774,3 +1774,283 @@ body.guided-flow #test-review-wrapper.flow-active {
     animation-duration: .01ms;
   }
 }
+
+/* ============================================================
+   SAVED RESULTS: researcher panel (only shown with ?research)
+   Researcher-only exception to the zero-text rule: the panel shows
+   a session count. Learners never see this panel.
+   ============================================================ */
+.research-panel {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(247, 244, 235, 0.92);
+  border: 1px solid var(--stone-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font: 600 13px/1 system-ui, sans-serif;
+  color: var(--forest-green);
+}
+
+.research-panel-count {
+  min-width: 18px;
+  text-align: center;
+}
+
+.research-panel-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: var(--forest-green);
+  color: var(--alabaster);
+  cursor: pointer;
+}
+
+.research-panel-btn.research-clear { background: var(--terracotta); }
+.research-panel-btn:hover { filter: brightness(1.1); }
+.research-panel-btn:focus-visible { outline: 2px solid var(--active-state); outline-offset: 2px; }
+.research-panel-btn svg { width: 18px; height: 18px; }
+
+/* ============================================================
+   RESULTS HISTORY PAGE (#results-history, zero-text)
+   ============================================================ */
+#results-history {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 96px 110px;
+  background: var(--bg);
+}
+
+#results-history [hidden] { display: none !important; }
+
+.results-history-panel {
+  width: min(880px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Session cards: oldest (left) -> newest (right) */
+.results-session-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 8px 16px;
+  display: flex;
+  gap: 14px;
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.results-session-card {
+  width: 64px;
+  height: 132px;
+  padding: 12px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), border-color 0.2s, box-shadow 0.25s;
+}
+
+.results-session-card:hover { transform: translateY(-3px); }
+
+.results-session-card.selected {
+  border-color: var(--active-state);
+  box-shadow: 0 0 0 4px rgba(42, 133, 168, 0.30), 0 6px 16px rgba(0, 0, 0, 0.18);
+  transform: translateY(-4px);
+}
+
+.results-session-card:focus-visible { outline: 3px solid var(--active-state); outline-offset: 3px; }
+
+.results-card-bars {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.results-card-bar {
+  position: relative;
+  width: 14px;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(211, 206, 182, 0.55);
+  overflow: hidden;
+}
+
+.results-card-bar-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0%;
+  border-radius: 999px;
+  transition: height 0.6s ease;
+}
+
+/* Same colors as the diagnostic bars */
+.results-card-bar-listening .results-card-bar-fill { background: var(--terracotta); }
+.results-card-bar-pronunciation .results-card-bar-fill { background: var(--active-state); }
+
+/* Filled dot = finished session, hollow dot = stopped early */
+.results-card-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+.results-session-card.unfinished .results-card-dot { background: transparent; }
+
+/* Selected session details */
+.results-session-detail {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 24px;
+  border-radius: var(--radius-card);
+  background: rgba(239, 236, 226, 0.92);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.results-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 92px;
+}
+
+.results-row-symbol {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--alabaster);
+}
+
+.results-row-symbol svg { width: 26px; height: 26px; }
+.results-row-listening { background: var(--terracotta); }
+.results-row-pronunciation { background: var(--active-state); }
+
+.results-trial-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+}
+
+.results-trial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.results-trial-pic {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 4px solid var(--border);
+  background: var(--alabaster);
+  transition: transform 0.25s var(--ease);
+}
+
+.results-trial:hover .results-trial-pic { transform: scale(1.06); }
+.results-trial:focus-visible .results-trial-pic { outline: 3px solid var(--active-state); outline-offset: 2px; }
+
+/* Calm feedback: moss ring = right / passed, soft terracotta ring = not yet (no red X) */
+.results-trial.passed .results-trial-pic { border-color: var(--moss-green); }
+.results-trial.not-yet .results-trial-pic { border-color: rgba(200, 109, 81, 0.65); }
+
+.results-meter {
+  width: 64px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(211, 206, 182, 0.7);
+  overflow: hidden;
+}
+
+.results-meter-fill { height: 100%; border-radius: 999px; }
+.results-meter-speed .results-meter-fill { background: var(--terracotta); }
+.results-meter-match .results-meter-fill { background: var(--active-state); }
+
+.results-empty svg { width: 140px; height: 140px; opacity: 0.85; }
+
+.results-back-btn {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.results-back-btn.unlocked { animation: none; }
+.results-back-btn.unlocked:hover { transform: translateX(-50%) scale(1.12); }
+
+/* "My results" buttons on the main menu and the diagnostic screen */
+.results-open-btn {
+  position: absolute;
+  right: 84px;
+  bottom: 24px;
+  z-index: 20;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid var(--primary);
+  background: var(--card-bg);
+  color: var(--primary);
+  box-shadow: var(--shadow-btn);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), background-color 0.2s, color 0.2s;
+}
+
+.results-open-btn svg { width: 24px; height: 24px; }
+.results-open-btn:hover { transform: scale(1.1); background: var(--primary); color: var(--alabaster); }
+.results-open-btn:focus-visible { outline: 3px solid var(--active-state); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  #results-history { padding: 28px 64px 100px 16px; }
+  .results-session-card { width: 54px; height: 112px; }
+  .results-trial-pic { width: 54px; height: 54px; }
+  .results-meter { width: 54px; }
+  .results-open-btn { right: 72px; bottom: 16px; }
+}
+
+/* Pronunciation attempt is being scored by the on-device phoneme model */
+.record-btn.scoring {
+  animation: gentleReadyPulse 1.2s ease-in-out infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}

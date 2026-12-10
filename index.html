@@ -57,6 +57,13 @@
             <li class="menu-item orb-locked orb-3" aria-hidden="true"></li>
             <li class="menu-item orb-locked orb-4" aria-hidden="true"></li>
         </ul>
+
+        <!-- Opens the saved results history -->
+        <button class="results-open-btn results-open-menu" aria-label="My results">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 20v-5M12 20V10M19 20V5M3 20h18"/>
+            </svg>
+        </button>
     </div><!-- /#main-menu -->
 
     <!-- =============================================
@@ -510,9 +517,53 @@
                     <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>
                 </svg>
             </button>
+
+            <!-- Opens the saved results history -->
+            <button class="results-open-btn results-open-diagnostic" aria-label="My results">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 20v-5M12 20V10M19 20V5M3 20h18"/>
+                </svg>
+            </button>
         </div><!-- /#🔄 test review 🔄 -->
 
     </div><!-- /#assessment-stage -->
+
+    <!-- 🌱 saved results history (zero-text) 🌱 -->
+    <div id="results-history" class="lesson-stage" aria-label="My results">
+        <div class="results-history-panel">
+            <!-- One card per saved session: listening bar + pronunciation bar -->
+            <ol id="results-session-list" class="results-session-list" aria-label="Past sessions"></ol>
+
+            <!-- Details of the selected session -->
+            <div id="results-session-detail" class="results-session-detail">
+                <div class="results-detail-row">
+                    <div class="results-row-symbol results-row-listening" aria-hidden="true">
+                        <!-- ear -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9a2 2 0 0 1 4 0c0 1.5-1.5 2-1.5 3"/></svg>
+                    </div>
+                    <ul id="results-listening-list" class="results-trial-list" aria-label="Listening trials"></ul>
+                </div>
+                <div class="results-detail-row">
+                    <div class="results-row-symbol results-row-pronunciation" aria-hidden="true">
+                        <!-- open mouth -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c2.5-3 13.5-3 16 0-1.5 6-14.5 6-16 0Z"/><path d="M8 11.5c2.5 1.2 5.5 1.2 8 0"/></svg>
+                    </div>
+                    <ul id="results-pronunciation-list" class="results-trial-list" aria-label="Pronunciation attempts"></ul>
+                </div>
+            </div>
+
+            <!-- Shown when nothing has been saved yet: a seed waiting to grow -->
+            <div class="results-empty" hidden aria-label="No results yet">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="18" ry="5" fill="#D3CEB6"/><path d="M32 48V30" stroke="#52B788" stroke-width="4" stroke-linecap="round"/><path d="M32 34c-8 0-12-5-12-12 8 0 12 5 12 12Zm0-4c0-7 4-11 11-11 0 7-4 11-11 11Z" fill="#52B788"/></svg>
+            </div>
+        </div>
+
+        <button class="lesson-next-btn unlocked results-back-btn" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5m0 0 6-6m-6 6 6 6"/>
+            </svg>
+        </button>
+    </div><!-- /#results-history -->
 
     <script src="script.js" defer></script>
 </body>
