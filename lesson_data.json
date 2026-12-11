@@ -4,6 +4,7 @@
       "id": "cat",
       "visual_url": "images/visuals/cat.jpg",
       "full_audio_url": "audio/cat.mp3",
+      "reference_phonemes": "k æ t",
       "humming_audio_url": "audio/slices/cat_hum.wav",
       "phonemes": [
         { "id": "cat_p1", "kind": "consonant", "audio_url": "audio/phonemes/k.wav" },
@@ -21,6 +22,7 @@
       "id": "dog",
       "visual_url": "images/visuals/dog.jpg",
       "full_audio_url": "audio/dog.mp3",
+      "reference_phonemes": "d ɑ ɡ",
       "humming_audio_url": "audio/slices/dog_hum.wav",
       "phonemes": [
         { "id": "dog_p1", "kind": "consonant", "audio_url": "audio/phonemes/d.wav" },
@@ -38,6 +40,7 @@
       "id": "walk",
       "visual_url": "images/visuals/walk.gif",
       "full_audio_url": "audio/walk.mp3",
+      "reference_phonemes": "w ɑ k",
       "humming_audio_url": "audio/slices/walk_hum.wav",
       "phonemes": [
         { "id": "walk_p1", "kind": "consonant", "audio_url": "audio/phonemes/w.wav" },
@@ -55,6 +58,7 @@
       "id": "jump",
       "visual_url": "images/visuals/jump.gif",
       "full_audio_url": "audio/jump.mp3",
+      "reference_phonemes": "dʒ ʌ m p",
       "humming_audio_url": "audio/slices/jump_hum.wav",
       "phonemes": [
         { "id": "jump_p1", "kind": "consonant", "audio_url": "audio/phonemes/dz.wav" },
@@ -73,6 +77,7 @@
       "id": "tree",
       "visual_url": "images/visuals/tree.jpg",
       "full_audio_url": "audio/tree.mp3",
+      "reference_phonemes": "t ɹ i",
       "humming_audio_url": "audio/slices/tree_hum.wav",
       "phonemes": [
         { "id": "tree_p1", "kind": "consonant", "audio_url": "audio/phonemes/t.wav" },

@@ -15,6 +15,7 @@ const FALLBACK_ITEMS = [
     id: "cat",
     visual_url: "images/visuals/cat.jpg",
     full_audio_url: "audio/cat.mp3",
+    reference_phonemes: "k æ t", // expected sounds (IPA), used for pronunciation scoring
     humming_audio_url: "audio/slices/cat_hum.wav",
     phonemes: [
       { id: "cat_p1", kind: "consonant", audio_url: "audio/phonemes/k.wav" },
@@ -32,6 +33,7 @@ const FALLBACK_ITEMS = [
     id: "dog",
     visual_url: "images/visuals/dog.jpg",
     full_audio_url: "audio/dog.mp3",
+    reference_phonemes: "d ɑ ɡ", // expected sounds (IPA), used for pronunciation scoring
     humming_audio_url: "audio/slices/dog_hum.wav",
     phonemes: [
       { id: "dog_p1", kind: "consonant", audio_url: "audio/phonemes/d.wav" },
@@ -49,6 +51,7 @@ const FALLBACK_ITEMS = [
     id: "walk",
     visual_url: "images/visuals/walk.gif",
     full_audio_url: "audio/walk.mp3",
+    reference_phonemes: "w ɑ k", // expected sounds (IPA), used for pronunciation scoring
     humming_audio_url: "audio/slices/walk_hum.wav",
     phonemes: [
       { id: "walk_p1", kind: "consonant", audio_url: "audio/phonemes/w.wav" },
@@ -66,6 +69,7 @@ const FALLBACK_ITEMS = [
     id: "jump",
     visual_url: "images/visuals/jump.gif",
     full_audio_url: "audio/jump.mp3",
+    reference_phonemes: "dʒ ʌ m p", // expected sounds (IPA), used for pronunciation scoring
     humming_audio_url: "audio/slices/jump_hum.wav",
     phonemes: [
       { id: "jump_p1", kind: "consonant", audio_url: "audio/phonemes/dz.wav" },
@@ -84,6 +88,7 @@ const FALLBACK_ITEMS = [
     id: "tree",
     visual_url: "images/visuals/tree.jpg",
     full_audio_url: "audio/tree.mp3",
+    reference_phonemes: "t ɹ i", // expected sounds (IPA), used for pronunciation scoring
     humming_audio_url: "audio/slices/tree_hum.wav",
     phonemes: [
       { id: "tree_p1", kind: "consonant", audio_url: "audio/phonemes/t.wav" },
@@ -183,7 +188,8 @@ const STAGE_IDS = [
   'listening-test',
   'pronunciation-test',
   'test-review-wrapper',
-  'diagnostic-stage'
+  'diagnostic-stage',
+  'results-history' // not a lesson step: opened from the menu or diagnostic
 ];
 
 let currentStageIdx = 0;
@@ -673,10 +679,210 @@ async function loadWaveformPeaks(audioUrl) {
   }
 }
 
-function compareWaveformPeaks(attempt, target) {
-  if (!attempt || !target || attempt.length !== target.length) return null;
-  const difference = attempt.reduce((total, peak, index) => total + Math.abs(peak - target[index]), 0) / attempt.length;
-  return Math.max(0, 1 - difference);
+/* ============================================================
+   6b. PRONUNCIATION SCORING (phoneme model, runs on this device)
+   The waveform bars above only show loudness, so they are used for
+   the picture, NOT for the score. The score asks "which sounds did
+   the learner make?":
+     1. A multilingual phoneme-recognition model (wav2vec2 fine-tuned
+        on Common Voice, espeak IPA labels) runs in the browser with
+        Transformers.js. It turns the attempt into a list of sounds,
+        e.g. "k æ t". Audio never leaves the device; the model files
+        (~240 MB, q4) are downloaded once and cached by the browser.
+     2. That list is compared with the word's expected sounds
+        (lesson item "reference_phonemes"). Similar sounds cost less
+        than different ones (d/dʒ, r/ɹ, nearby vowels), so an accent
+        loses a little, a different word loses a lot, and silence or
+        humming (no sounds found) scores 0.
+   No text is involved, so this works for any language: for a new or
+   unwritten language, run the same model over a good native
+   recording and store its output as reference_phonemes. Items
+   without reference_phonemes fall back to transcribing the target
+   audio at runtime.
+   ============================================================ */
+const SCORE_SAMPLE_RATE = 16000;
+const TRANSFORMERS_JS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+const PHONEME_MODEL_ID = 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX';
+const PHONEME_MODEL_DTYPE = 'q4';
+const PHONEME_INSERT_DELETE_COST = 0.7;
+let phonemeModelPromise = null;
+const referencePhonemeCache = {};
+
+async function toMono16k(audioBuffer) {
+  if (audioBuffer.sampleRate === SCORE_SAMPLE_RATE && audioBuffer.numberOfChannels === 1) {
+    return audioBuffer.getChannelData(0);
+  }
+  const length = Math.max(1, Math.ceil(audioBuffer.duration * SCORE_SAMPLE_RATE));
+  const offline = new OfflineAudioContext(1, length, SCORE_SAMPLE_RATE);
+  const source = offline.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(offline.destination);
+  source.start(0);
+  return (await offline.startRendering()).getChannelData(0);
+}
+
+// Starts the (one-time) model download; safe to call many times.
+function preloadPhonemeModel() {
+  if (!phonemeModelPromise) {
+    phonemeModelPromise = (async () => {
+      const tf = await import(TRANSFORMERS_JS_URL);
+      // The ONNX repo ships vocab.json but no tokenizer.json, so the
+      // model + feature extractor are loaded directly and decoded here.
+      const vocabResponse = await fetch(`https://huggingface.co/${PHONEME_MODEL_ID}/resolve/main/vocab.json`);
+      if (!vocabResponse.ok) throw new Error(`vocab HTTP ${vocabResponse.status}`);
+      const vocab = await vocabResponse.json();
+      const idToPhoneme = {};
+      Object.entries(vocab).forEach(([symbol, id]) => { idToPhoneme[id] = symbol; });
+      const [extractor, model] = await Promise.all([
+        tf.AutoFeatureExtractor.from_pretrained(PHONEME_MODEL_ID),
+        tf.AutoModelForCTC.from_pretrained(PHONEME_MODEL_ID, { dtype: PHONEME_MODEL_DTYPE, device: 'wasm' })
+      ]);
+      return { extractor, model, idToPhoneme };
+    })().catch((err) => {
+      console.warn('Phoneme model unavailable (pronunciation will not be scored):', err.message || err);
+      phonemeModelPromise = null; // allow a retry later (e.g. back online)
+      return null;
+    });
+  }
+  return phonemeModelPromise;
+}
+
+// 16 kHz mono samples -> list of sounds, e.g. ['k', 'æ', 't'].
+async function recognizePhonemes(samples) {
+  const recognizer = await preloadPhonemeModel();
+  if (!recognizer) return null;
+  const { extractor, model, idToPhoneme } = recognizer;
+  const { logits } = await model(await extractor(samples));
+  const [, frames, vocabSize] = logits.dims;
+  const data = logits.data;
+  const phonemes = [];
+  let previous = -1;
+  for (let t = 0; t < frames; t++) {
+    let best = 0;
+    let bestValue = -Infinity;
+    for (let v = 0; v < vocabSize; v++) {
+      if (data[t * vocabSize + v] > bestValue) { bestValue = data[t * vocabSize + v]; best = v; }
+    }
+    // CTC: merge repeats, skip <pad>/<s>/</s>/<unk> (ids 0-3).
+    if (best !== previous && best > 3) phonemes.push(idToPhoneme[best]);
+    previous = best;
+  }
+  return normalizePhonemes(phonemes);
+}
+
+// Drop length/tone marks and join split affricates ("d ʒ" -> "dʒ").
+function normalizePhonemes(list) {
+  const cleaned = list
+    .map((p) => p.normalize('NFD').replace(/[ːˑ.ˈˌ0-9̩̯̃]/g, '').normalize('NFC'))
+    .filter(Boolean);
+  const joined = [];
+  cleaned.forEach((p) => {
+    const last = joined[joined.length - 1];
+    if ((last === 'd' && p === 'ʒ') || (last === 't' && p === 'ʃ') || (last === 't' && p === 's') || (last === 'd' && p === 'z')) {
+      joined[joined.length - 1] = last + p;
+    } else {
+      joined.push(p);
+    }
+  });
+  return joined;
+}
+
+// Rough vowel chart positions: [height 0-3, backness 0-2].
+const VOWEL_POSITIONS = {
+  i: [3, 0], y: [3, 0.2], ɪ: [2.5, 0.4], e: [2, 0], ø: [2, 0.2], ɛ: [1, 0], œ: [1, 0.2],
+  æ: [0.5, 0], a: [0, 0.5], ɐ: [0.7, 1], ə: [1.5, 1], ɜ: [1.3, 1], ʌ: [0.8, 1.2], ɨ: [3, 1],
+  ɑ: [0, 2], ɒ: [0, 2], ɔ: [1, 2], o: [2, 2], ʊ: [2.5, 1.6], u: [3, 2], ɯ: [3, 1.8]
+};
+const CONSONANT_CLASSES = {
+  stop: ['p', 'b', 't', 'd', 'k', 'ɡ', 'g', 'q', 'ʔ', 'c', 'ɟ', 'ʈ', 'ɖ'],
+  affricate: ['tʃ', 'dʒ', 'ts', 'dz', 'tɕ', 'dʑ'],
+  fricative: ['f', 'v', 'θ', 'ð', 's', 'z', 'ʃ', 'ʒ', 'h', 'x', 'ɣ', 'χ', 'ç', 'ɕ', 'ʑ', 'ʂ', 'ʐ', 'ħ', 'ɸ', 'β'],
+  nasal: ['m', 'n', 'ŋ', 'ɲ', 'ɳ', 'ɴ'],
+  liquid: ['l', 'r', 'ɹ', 'ɾ', 'ɫ', 'ʎ', 'ɻ', 'ʁ', 'ɭ'],
+  glide: ['w', 'j', 'ʋ', 'ɥ']
+};
+const NEAR_CONSONANTS = [
+  ['p', 'b'], ['t', 'd'], ['k', 'ɡ'], ['k', 'g'], ['f', 'v'], ['s', 'z'], ['ʃ', 'ʒ'], ['θ', 'ð'],
+  ['tʃ', 'dʒ'], ['ts', 'dz'], ['r', 'ɹ'], ['r', 'ɾ'], ['ɹ', 'ɾ'], ['l', 'ɫ'], ['ɡ', 'g'],
+  ['d', 'dʒ'], ['t', 'tʃ'], ['ʃ', 'tʃ'], ['ʒ', 'dʒ'], ['t', 'ts'], ['s', 'ts'], ['θ', 't'], ['ð', 'd'], ['θ', 's'], ['ð', 'z']
+];
+const NEAR_CONSONANT_COST = { 'ɡ|g': 0, 'r|ɹ': 0.1, 'r|ɾ': 0.15, 'ɹ|ɾ': 0.15, 'l|ɫ': 0.1 };
+
+function vowelOf(p) {
+  return VOWEL_POSITIONS[p] ? p : (VOWEL_POSITIONS[p[0]] ? p[0] : null); // diphthong -> first vowel
+}
+
+function consonantClassOf(p) {
+  return Object.keys(CONSONANT_CLASSES).find((cls) => CONSONANT_CLASSES[cls].includes(p)) || null;
+}
+
+function phonemeSubstitutionCost(a, b) {
+  if (a === b) return 0;
+  const va = vowelOf(a);
+  const vb = vowelOf(b);
+  if (va && vb) {
+    const [ha, ba] = VOWEL_POSITIONS[va];
+    const [hb, bb] = VOWEL_POSITIONS[vb];
+    return Math.min(0.85, 0.2 + 0.3 * Math.hypot(ha - hb, ba - bb));
+  }
+  if (va || vb) {
+    const other = va ? b : a;
+    return other === 'w' || other === 'j' ? 0.6 : 1; // glides are vowel-like
+  }
+  const key = [a, b].sort().join('|');
+  if (key in NEAR_CONSONANT_COST) return NEAR_CONSONANT_COST[key];
+  if (NEAR_CONSONANTS.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) {
+    return a.length !== b.length ? 0.45 : 0.4; // stop vs affricate, or voicing pair
+  }
+  const ca = consonantClassOf(a);
+  return ca && ca === consonantClassOf(b) ? 0.6 : 0.8;
+}
+
+// Weighted edit distance between two sound lists, as a 0..1 match.
+function comparePhonemes(attempt, reference) {
+  if (!reference.length) return null;
+  if (!attempt.length) return 0;
+  let previous = Array.from({ length: reference.length + 1 }, (_, j) => j * PHONEME_INSERT_DELETE_COST);
+  for (let i = 1; i <= attempt.length; i++) {
+    const current = [i * PHONEME_INSERT_DELETE_COST];
+    for (let j = 1; j <= reference.length; j++) {
+      current[j] = Math.min(
+        previous[j] + PHONEME_INSERT_DELETE_COST,
+        current[j - 1] + PHONEME_INSERT_DELETE_COST,
+        previous[j - 1] + phonemeSubstitutionCost(attempt[i - 1], reference[j - 1])
+      );
+    }
+    previous = current;
+  }
+  return Math.max(0, 1 - previous[reference.length] / reference.length);
+}
+
+async function getReferencePhonemes(item) {
+  if (!item) return null;
+  if (item.reference_phonemes) return normalizePhonemes(item.reference_phonemes.trim().split(/\s+/));
+  const url = item.full_audio_url;
+  if (!url) return null;
+  if (!referencePhonemeCache[url]) {
+    referencePhonemeCache[url] = (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const decoded = await getAudioContext().decodeAudioData(await response.arrayBuffer());
+      return recognizePhonemes(await toMono16k(decoded));
+    })().catch((err) => {
+      console.warn(`Reference sounds unavailable for "${url}":`, err.message || err);
+      delete referencePhonemeCache[url];
+      return null;
+    });
+  }
+  return referencePhonemeCache[url];
+}
+
+// 0..1 match for a recorded attempt (16 kHz mono samples), or null if
+// the model or the reference is unavailable (then nothing is scored).
+async function scorePronunciation(samples16k, item) {
+  const [heard, expected] = await Promise.all([recognizePhonemes(samples16k), getReferencePhonemes(item)]);
+  if (!heard || !expected) return null;
+  return { score: comparePhonemes(heard, expected), heard, expected };
 }
 
 function updateReviewBadge(matches) {
@@ -767,21 +973,38 @@ async function finishRecordingProcessing() {
     const currentWord = VOCAB[activeIndex];
     userRecordings[currentWord.id] = { audioUrl: recordedAudioUrl, wavBlob: wavBlob, peaks: peaks };
 
-    const targetPeaks = await loadWaveformPeaks(currentWord.full_audio_url);
-    const match = compareWaveformPeaks(peaks, targetPeaks);
-    if (match !== null) {
+    const stageAtRecording = STAGE_IDS[currentStageIdx];
+
+    // Show and play the attempt straight away; scoring takes a moment.
+    renderWaveformBars(pronPracticeSoundwave, peaks, 'practice-bar');
+    renderWaveformBars(userReviewSoundwave, peaks, 'practice-bar');
+    playAudio(recordedAudioUrl);
+    pulseWaveform(pronPracticeSoundwave);
+
+    recordBtn?.classList.add('scoring');
+    let result = null;
+    try {
+      result = await scorePronunciation(monoChannel, currentWord);
+    } finally {
+      recordBtn?.classList.remove('scoring');
+    }
+    if (result) {
+      const match = result.score;
+      userRecordings[currentWord.id].score = match;
       pronunciationScores.push(match);
+      logPronunciationAttempt({
+        wordId: currentWord.id,
+        score: match,
+        stage: stageAtRecording,
+        heard: result.heard,
+        expected: result.expected
+      });
       const averageMatch = pronunciationScores.reduce((sum, score) => sum + score, 0) / pronunciationScores.length;
       setProgress(pronFill, pronIndicator, averageMatch);
       if (pronSideFill) pronSideFill.style.height = `${averageMatch * 100}%`;
-      updateReviewBadge(match >= 0.82);
+      updateReviewBadge(match >= PRONUNCIATION_PASS_SCORE);
     }
 
-    renderWaveformBars(pronPracticeSoundwave, peaks, 'practice-bar');
-    renderWaveformBars(userReviewSoundwave, peaks, 'practice-bar');
-
-    playAudio(recordedAudioUrl);
-    pulseWaveform(pronPracticeSoundwave);
     handlePronunciationRecorded();
   } catch (err) {
     console.warn('Error processing recording audio buffer:', err);
@@ -867,11 +1090,13 @@ function updateActiveWordPronunciation() {
     renderWaveformBars(pronPracticeSoundwave, attemptPeaks, 'practice-bar');
     renderWaveformBars(userReviewSoundwave, attemptPeaks, 'practice-bar');
 
-    const similarity = compareWaveformPeaks(attemptPeaks, targetPeaks);
+    // Only a real, scored recording gets a match value (the mock attempt
+    // only shows its waveform).
+    const similarity = typeof recording?.score === 'number' ? recording.score : null;
     if (similarity !== null) {
       setProgress(pronFill, pronIndicator, similarity);
       if (pronSideFill) pronSideFill.style.height = `${similarity * 100}%`;
-      updateReviewBadge(similarity >= 0.82);
+      updateReviewBadge(similarity >= PRONUNCIATION_PASS_SCORE);
     } else {
       updateReviewBadge(false);
     }
@@ -1085,12 +1310,16 @@ function setProgress(fill, indicator, score) {
 }
 
 function updateStageDots() {
-  const currentStageId = STAGE_IDS[currentStageIdx];
+  // On the results page, keep showing the lesson step the learner came from.
+  const currentStageId = STAGE_IDS[currentStageIdx] === 'results-history'
+    ? resultsReturnStageId
+    : STAGE_IDS[currentStageIdx];
+  const effectiveIdx = STAGE_IDS.indexOf(currentStageId);
   stageNavDots.forEach((dot) => {
     const targetId = dot.dataset.target;
     const targetIdx = STAGE_IDS.indexOf(targetId);
     dot.classList.toggle('active', targetId === currentStageId);
-    dot.classList.toggle('completed', targetIdx >= 0 && targetIdx < currentStageIdx);
+    dot.classList.toggle('completed', targetIdx >= 0 && targetIdx < effectiveIdx);
     dot.setAttribute('aria-current', targetId === currentStageId ? 'step' : 'false');
   });
 }
@@ -1130,9 +1359,14 @@ function goToStage(stageId) {
   if (stageId === 'story-primer') renderStoryPreview();
   if (stageId === 'story-stage') showStoryScene(storyIndex);
   if (stageId === 'listening-test') startListeningRound();
+  if (['listening-test', 'pronunciation-test', 'test-review-wrapper'].includes(stageId)) preloadPhonemeModel();
   if (stageId === 'pronunciation-test') startPronunciationRound();
-  if (stageId === 'diagnostic-stage') startDiagnosticOverview();
+  if (stageId === 'diagnostic-stage') {
+    startDiagnosticOverview();
+    finishResultSession();
+  }
   if (stageId === 'test-review-wrapper') updateActiveWordPronunciation();
+  if (stageId === 'results-history') renderResultsHistory();
 }
 
 function markWordExplored(wordId) {
@@ -1192,7 +1426,16 @@ function completeListeningTrial(choice, side) {
   const correct = selected.id === listeningCorrectChoiceId && side === hearingPromptSide;
   choice.classList.remove('correct', 'incorrect', 'selected');
   choice.classList.add(correct ? 'correct' : 'incorrect', 'selected');
-  hearingResults.push({ correct, latency: performance.now() - hearingPromptStartedAt });
+  const latency = performance.now() - hearingPromptStartedAt;
+  hearingResults.push({ correct, latency });
+  logListeningTrial({
+    wordId: listeningOfferWordId,
+    chosenSide: side,
+    targetSide: hearingPromptSide,
+    chosenChoiceId: selected.id,
+    correct,
+    latencyMs: latency
+  });
   hearingPromptStartedAt = 0;
   listeningTrialsCompleted += 1;
 
@@ -1269,6 +1512,7 @@ function restartLessonFlow() {
   Object.values(userRecordings).forEach((recording) => URL.revokeObjectURL(recording.audioUrl));
   Object.keys(userRecordings).forEach((wordId) => delete userRecordings[wordId]);
   exploredWords.clear();
+  closeResultSession();
   hearingResults.length = 0;
   pronunciationScores.length = 0;
   listeningTrialsCompleted = 0;
@@ -1533,6 +1777,412 @@ function setupStageNavigation() {
 }
 
 /* ============================================================
+   12b. SAVED TEST RESULTS (research data)
+   Every listening trial and pronunciation attempt is saved in this
+   browser's localStorage, so results survive closing the page.
+   Nothing is sent to a server, and recordings themselves are NOT
+   saved (only their match score).
+
+   Researchers open the page with ?research to see a small export
+   panel (download CSV / clear). Optional: ?participant=p01 tags
+   every saved row with a participant code.
+   ============================================================ */
+const RESULTS_STORAGE_KEY = 'gll_results_v1';
+const RESULTS_SCHEMA_VERSION = 1;
+// Only the zero-text version exists today. A future text-label version
+// for the comparison experiment should set this to 'text-label'.
+const STUDY_CONDITION = 'zero-text';
+const PRONUNCIATION_PASS_SCORE = 0.8; // calibrated for the phoneme scorer (section 6b)
+
+const pageParams = new URLSearchParams(window.location.search);
+const PARTICIPANT_ID = (pageParams.get('participant') || '').trim().slice(0, 40) || null;
+const RESEARCH_MODE = pageParams.has('research');
+
+let currentResultSession = null; // created lazily on the first saved result
+let memoryResultStore = null;    // used only if localStorage is unavailable
+
+function emptyResultStore() {
+  return { schema_version: RESULTS_SCHEMA_VERSION, sessions: [] };
+}
+
+function loadResultStore() {
+  if (memoryResultStore) return memoryResultStore;
+  try {
+    const raw = window.localStorage.getItem(RESULTS_STORAGE_KEY);
+    if (!raw) return emptyResultStore();
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.sessions)) return parsed;
+  } catch (err) {
+    console.warn('Saved results could not be read; keeping them in memory only:', err);
+    return memoryResultStore || (memoryResultStore = emptyResultStore());
+  }
+  return emptyResultStore();
+}
+
+function saveResultStore(store) {
+  try {
+    window.localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(store));
+  } catch (err) {
+    memoryResultStore = store;
+    console.warn('Results could not be saved to this browser; keeping them in memory only:', err);
+  }
+  updateResearchPanelCount();
+}
+
+function newSessionId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function ensureResultSession() {
+  if (currentResultSession) return currentResultSession;
+  currentResultSession = {
+    session_id: newSessionId(),
+    participant_id: PARTICIPANT_ID,
+    condition: STUDY_CONDITION,
+    language: 'en',
+    started_at: new Date().toISOString(),
+    finished_at: null,
+    completed: false,
+    listening: [],
+    pronunciation: []
+  };
+  return currentResultSession;
+}
+
+function persistResultSession() {
+  if (!currentResultSession) return;
+  const store = loadResultStore();
+  const idx = store.sessions.findIndex((s) => s.session_id === currentResultSession.session_id);
+  if (idx >= 0) store.sessions[idx] = currentResultSession;
+  else store.sessions.push(currentResultSession);
+  saveResultStore(store);
+}
+
+const sideName = (side) => (side === 0 ? 'left' : side === 1 ? 'right' : null);
+
+function logListeningTrial({ wordId, chosenSide, targetSide, chosenChoiceId, correct, latencyMs }) {
+  const session = ensureResultSession();
+  session.listening.push({
+    trial: session.listening.length + 1,
+    word_id: wordId || null,
+    chosen_side: sideName(chosenSide),
+    target_side: sideName(targetSide),
+    chosen_choice_id: chosenChoiceId || null,
+    correct: Boolean(correct),
+    latency_ms: Math.round(latencyMs),
+    recorded_at: new Date().toISOString()
+  });
+  persistResultSession();
+}
+
+function logPronunciationAttempt({ wordId, score, stage, heard, expected }) {
+  const session = ensureResultSession();
+  session.pronunciation.push({
+    attempt: session.pronunciation.length + 1,
+    word_id: wordId || null,
+    stage: stage || null,
+    match_score: Math.round(score * 1000) / 1000,
+    passed: score >= PRONUNCIATION_PASS_SCORE,
+    heard_phonemes: Array.isArray(heard) ? heard.join(' ') : null,
+    expected_phonemes: Array.isArray(expected) ? expected.join(' ') : null,
+    recorded_at: new Date().toISOString()
+  });
+  persistResultSession();
+}
+
+function finishResultSession() {
+  if (!currentResultSession) return;
+  currentResultSession.completed = true;
+  currentResultSession.finished_at = new Date().toISOString();
+  persistResultSession();
+}
+
+// Restarting the lesson starts a new session at the next saved result.
+function closeResultSession() {
+  currentResultSession = null;
+}
+
+const RESULT_CSV_COLUMNS = [
+  'session_id', 'participant_id', 'condition', 'language', 'session_started_at',
+  'session_finished_at', 'session_completed', 'measure', 'number', 'word_id',
+  'correct', 'latency_ms', 'chosen_side', 'target_side', 'chosen_choice_id',
+  'match_score', 'passed', 'heard_phonemes', 'expected_phonemes', 'stage', 'recorded_at'
+];
+
+function csvCell(value) {
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+// One row per measurement, so the file opens cleanly in Excel / Google Sheets.
+function resultsToCSV(store) {
+  const rows = [RESULT_CSV_COLUMNS.join(',')];
+  store.sessions.forEach((s) => {
+    const base = {
+      session_id: s.session_id,
+      participant_id: s.participant_id,
+      condition: s.condition,
+      language: s.language,
+      session_started_at: s.started_at,
+      session_finished_at: s.finished_at,
+      session_completed: s.completed
+    };
+    (s.listening || []).forEach((t) => rows.push(RESULT_CSV_COLUMNS.map((col) => csvCell({
+      ...base, ...t, measure: 'listening', number: t.trial
+    }[col])).join(',')));
+    (s.pronunciation || []).forEach((p) => rows.push(RESULT_CSV_COLUMNS.map((col) => csvCell({
+      ...base, ...p, measure: 'pronunciation', number: p.attempt
+    }[col])).join(',')));
+  });
+  return rows.join('\r\n');
+}
+
+function downloadResultsCSV() {
+  const csv = resultsToCSV(loadResultStore());
+  // BOM so Excel reads the file as UTF-8.
+  const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  link.href = url;
+  link.download = `gll_results_${stamp}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function clearSavedResults() {
+  const count = loadResultStore().sessions.length;
+  if (!count) return;
+  if (!window.confirm(`Delete ${count} saved session(s) from this browser? Download them first if you need them. This cannot be undone.`)) return;
+  memoryResultStore = null;
+  currentResultSession = null;
+  saveResultStore(emptyResultStore());
+  if (STAGE_IDS[currentStageIdx] === 'results-history') renderResultsHistory();
+}
+
+let researchPanelCount = null;
+
+function updateResearchPanelCount() {
+  if (!researchPanelCount) return;
+  researchPanelCount.textContent = String(loadResultStore().sessions.length);
+}
+
+// Researcher-only panel (?research). Learners never see it.
+function setupResearchPanel() {
+  if (!RESEARCH_MODE) return;
+  const panel = document.createElement('div');
+  panel.className = 'research-panel';
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', 'Saved results (researcher tools)');
+  panel.innerHTML = `
+    <output class="research-panel-count" title="Saved sessions in this browser"></output>
+    <button type="button" class="research-panel-btn research-download" aria-label="Download saved results as CSV" title="Download saved results (CSV)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="research-panel-btn research-clear" aria-label="Delete saved results from this browser" title="Delete saved results">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2m-7 0l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>`;
+  document.body.appendChild(panel);
+  researchPanelCount = panel.querySelector('.research-panel-count');
+  panel.querySelector('.research-download').addEventListener('click', downloadResultsCSV);
+  panel.querySelector('.research-clear').addEventListener('click', clearSavedResults);
+  updateResearchPanelCount();
+}
+
+// Console access for the team: gllResults.download(), gllResults.sessions()
+window.gllResults = {
+  sessions: () => loadResultStore().sessions,
+  csv: () => resultsToCSV(loadResultStore()),
+  download: downloadResultsCSV,
+  clear: clearSavedResults
+};
+
+/* ============================================================
+   12c. RESULTS HISTORY PAGE (#results-history, zero-text)
+   Learners see every saved session without downloading anything:
+   - a row of session cards, oldest -> newest, each with a listening
+     bar (share of correct trials) and a pronunciation bar (average
+     match score); a hollow dot marks a session that did not finish;
+   - tapping a card shows its trials as word pictures: a moss ring
+     for right / passed, a soft terracotta ring for wrong / not yet,
+     a speed line under listening trials (fuller = faster) and a
+     match fill under pronunciation attempts. Tapping a picture
+     replays the word.
+   With ?participant=… only that participant's sessions are shown.
+   ============================================================ */
+const MAX_HISTORY_SESSIONS = 12;
+const SLOWEST_COUNTED_MS = 5000;
+const resultsSessionList = document.getElementById('results-session-list');
+const resultsListeningList = document.getElementById('results-listening-list');
+const resultsPronunciationList = document.getElementById('results-pronunciation-list');
+const resultsDetail = document.getElementById('results-session-detail');
+const resultsEmpty = document.querySelector('#results-history .results-empty');
+let resultsReturnStageId = 'main-menu';
+let selectedHistorySessionId = null;
+
+function visibleHistorySessions() {
+  const sessions = loadResultStore().sessions
+    .filter((s) => (s.listening?.length || s.pronunciation?.length))
+    .filter((s) => !PARTICIPANT_ID || s.participant_id === PARTICIPANT_ID);
+  return sessions.slice(-MAX_HISTORY_SESSIONS);
+}
+
+function sessionListeningShare(s) {
+  const trials = s.listening || [];
+  return trials.length ? trials.filter((t) => t.correct).length / trials.length : 0;
+}
+
+function sessionPronunciationAverage(s) {
+  const attempts = s.pronunciation || [];
+  return attempts.length ? attempts.reduce((sum, a) => sum + a.match_score, 0) / attempts.length : 0;
+}
+
+function percent(value) {
+  return `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`;
+}
+
+function makeWordPicture(wordId) {
+  const img = document.createElement('img');
+  img.className = 'results-trial-pic';
+  img.alt = '';
+  const word = findLessonItem(wordId);
+  setImgWithFallback(img, word?.visual_url, wordId);
+  return img;
+}
+
+function makeTrialButton(wordId, passed, ariaLabel) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `results-trial ${passed ? 'passed' : 'not-yet'}`;
+  btn.setAttribute('aria-label', ariaLabel);
+  btn.appendChild(makeWordPicture(wordId));
+  btn.addEventListener('click', () => {
+    const word = findLessonItem(wordId);
+    if (word) playAudio(getTargetAudio(word));
+  });
+  li.appendChild(btn);
+  return { li, btn };
+}
+
+function makeMeter(kind, fraction) {
+  const meter = document.createElement('div');
+  meter.className = `results-meter results-meter-${kind}`;
+  meter.setAttribute('aria-hidden', 'true');
+  const fill = document.createElement('div');
+  fill.className = 'results-meter-fill';
+  fill.style.width = percent(fraction);
+  meter.appendChild(fill);
+  return meter;
+}
+
+function renderHistoryDetail(session) {
+  if (!resultsListeningList || !resultsPronunciationList) return;
+  resultsListeningList.innerHTML = '';
+  resultsPronunciationList.innerHTML = '';
+  if (!session) return;
+
+  (session.listening || []).forEach((t) => {
+    const { li, btn } = makeTrialButton(
+      t.word_id,
+      t.correct,
+      `${t.word_id}: ${t.correct ? 'correct' : 'not correct'}, ${t.latency_ms} ms`
+    );
+    // Fuller line = faster answer (about 0.3 s full, 5 s or slower nearly empty).
+    const speed = 1 - Math.min(t.latency_ms, SLOWEST_COUNTED_MS) / SLOWEST_COUNTED_MS;
+    btn.appendChild(makeMeter('speed', Math.max(0.06, speed)));
+    resultsListeningList.appendChild(li);
+  });
+
+  (session.pronunciation || []).forEach((p) => {
+    const { li, btn } = makeTrialButton(
+      p.word_id,
+      p.passed,
+      `${p.word_id}: ${Math.round(p.match_score * 100)}% match`
+    );
+    btn.appendChild(makeMeter('match', p.match_score));
+    resultsPronunciationList.appendChild(li);
+  });
+}
+
+function renderResultsHistory() {
+  if (!resultsSessionList) return;
+  const sessions = visibleHistorySessions();
+  resultsSessionList.innerHTML = '';
+  if (resultsEmpty) resultsEmpty.hidden = sessions.length > 0;
+  if (resultsDetail) resultsDetail.hidden = sessions.length === 0;
+  if (!sessions.length) {
+    renderHistoryDetail(null);
+    return;
+  }
+
+  if (!sessions.some((s) => s.session_id === selectedHistorySessionId)) {
+    selectedHistorySessionId = sessions[sessions.length - 1].session_id;
+  }
+
+  sessions.forEach((s, i) => {
+    const listening = sessionListeningShare(s);
+    const pronunciation = sessionPronunciationAverage(s);
+    const li = document.createElement('li');
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'results-session-card';
+    card.classList.toggle('selected', s.session_id === selectedHistorySessionId);
+    card.classList.toggle('unfinished', !s.completed);
+    card.setAttribute('aria-pressed', String(s.session_id === selectedHistorySessionId));
+    card.setAttribute('aria-label', [
+      `Session ${i + 1} of ${sessions.length}`,
+      s.listening?.length ? `listening ${s.listening.filter((t) => t.correct).length} of ${s.listening.length} correct` : 'no listening',
+      s.pronunciation?.length ? `pronunciation ${Math.round(pronunciation * 100)}% match` : 'no pronunciation',
+      s.completed ? 'finished' : 'not finished'
+    ].join(', '));
+
+    const bars = document.createElement('div');
+    bars.className = 'results-card-bars';
+    [['listening', listening], ['pronunciation', pronunciation]].forEach(([kind, value]) => {
+      const bar = document.createElement('div');
+      bar.className = `results-card-bar results-card-bar-${kind}`;
+      const fill = document.createElement('div');
+      fill.className = 'results-card-bar-fill';
+      fill.style.height = percent(value);
+      bar.appendChild(fill);
+      bars.appendChild(bar);
+    });
+    const dot = document.createElement('i');
+    dot.className = 'results-card-dot';
+    card.append(bars, dot);
+
+    card.addEventListener('click', () => {
+      selectedHistorySessionId = s.session_id;
+      renderResultsHistory();
+    });
+    li.appendChild(card);
+    resultsSessionList.appendChild(li);
+  });
+
+  renderHistoryDetail(sessions.find((s) => s.session_id === selectedHistorySessionId));
+  // Newest session is on the right; keep it in view.
+  resultsSessionList.scrollLeft = resultsSessionList.scrollWidth;
+}
+
+function openResultsHistory() {
+  const fromId = STAGE_IDS[currentStageIdx];
+  if (fromId !== 'results-history') resultsReturnStageId = fromId;
+  selectedHistorySessionId = null; // show the newest session first
+  goToStage('results-history');
+}
+
+function setupResultsHistory() {
+  document.querySelectorAll('.results-open-btn').forEach((btn) => onActivate(btn, openResultsHistory));
+  const backBtn = document.querySelector('.results-back-btn');
+  if (backBtn) onActivate(backBtn, () => goToStage(resultsReturnStageId || 'main-menu'));
+}
+
+/* ============================================================
    13. INITIALIZATION & DATA LOADING
    ============================================================ */
 function init() {
@@ -1546,7 +2196,9 @@ function init() {
   setupStoryEvents();
   setupPronunciationAndReviewEvents();
   setupListeningEvents();
+  setupResultsHistory();
   setupStageNavigation();
+  setupResearchPanel();
 
   renderStoryPreview();
   showStoryScene(0, false);
