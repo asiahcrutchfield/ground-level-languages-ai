@@ -334,3 +334,51 @@
 - [Pimsleur Language Programs (Wikipedia)](https://en.wikipedia.org/wiki/Pimsleur_Language_Programs) and [Pimsleur on the App Store](https://apps.apple.com/us/app/pimsleur-language-learning-app/id1405735469)
 - Research: [CALICO retention study (UVic)](https://www.uvic.ca/humanities/germanicslavic/assets/docs/RetentionCalico.pdf) and [TESOL working paper (HPU, 2016)](https://hpu.edu/research-publications/tesol-working-papers/2016/08ChoeTaiAnn.pdf)
 - Reviews: [VICE](https://vice.com/en/article/pimsleur-review), [FluentU](https://www.fluentu.com/blog/reviews/pimsleur-review/), [Trustpilot](https://es.trustpilot.com/review/www.pimsleur.com), [HSK Lord (Mandarin)](https://hsklord.com/blog/pimsleur-chinese-review), [Chinese-Forums thread](https://chinese-forums.com/forums/topic/1971-pimsleur-tapes), [Copycat Cafe (Italian, 2026)](https://copycatcafe.com/blog/pimsleur-italian-review)
+
+---
+
+## Fluent Forever
+
+### Link(s)
+- Official Website: [Fluent Forever](https://fluent-forever.com/)
+- App Store Listing: [Fluent Forever: Speak Languages](https://apps.apple.com/us/app/fluent-forever-speak-languages/id1408058823)
+
+### Marketing
+- **Main Promise/Hook:** Learn to think and speak in a new language without translations—using pronunciation-first ear training, personal mnemonic imagery, and neuroscience-backed spaced repetition to move words into long-term memory.
+- **Target Audience:** Serious, self-directed adult language learners willing to dedicate regular daily study time (10–15+ minutes/day) to building personalized flashcards and practicing pronunciation rather than playing casual gamified drills.
+- **Onboarding:** New users pick one of 12 supported target languages, answer a few brief questions about their motivation (such as an upcoming trip) and current proficiency level (Beginner, Intermediate, or Advanced), and enter a card-based home screen before being prompted for a subscription (typically around $9.99–$11.99/month or $71.99–$95.99/year after a free trial).
+- **Marketing Methods:** Built on Gabriel Wyner's bestselling book and record-breaking Kickstarter crowdfunding campaign, supported by search/social funnels, email lead capture, and word-of-mouth within the Anki and polyglot communities.
+
+### Design
+- **Screen Layout:** Mobile-first card interface (iOS and Android) organized around a suggested-task home feed (watching short pronunciation videos, creating custom flashcards, reviewing due decks, or booking live tutors) paired with swipe-based self-grading review cards.
+- **Pressure & Gamification (e.g., streaks and notifications):** Low gamification pressure compared to Duolingo—no aggressive mascot guilt or competitive leaderboards—relying instead on daily spaced-repetition review queues, progress stats, and positive reinforcement during card self-grading.
+- **Icons & Visuals:** Clean modern mobile UI combining short instructional videos, phonetic/IPA symbols, user-selected mnemonic photos/illustrations on flashcards, and simple swipe/check indicators.
+
+### Text & Translation Reliance
+- **Text & Translations:** Strictly avoids English/L1 word-for-word translations on vocabulary cards, pairing target-language words with personal images and native audio so learners associate concepts directly with sounds rather than translating in their head. However, the app still relies heavily on **written text and orthography** from Day 1—displaying target-language spelling, written sentences, IPA phonetic symbols, and English instructional videos/prompts.
+
+### Ear Training
+- **Listening First or Speaking First:** Listening and pronunciation first—every language path starts with phonology lessons and minimal-pair ear-training tests before moving into vocabulary and sentence cards.
+- **Sound Breakdown:** Structured bottom-up sound training:
+  1. **Instructional Pronunciation Videos:** Short, fast-paced videos explaining mouth, tongue, and airflow mechanics alongside IPA symbols.
+  2. **Minimal-Pair Ear Training:** Binary discrimination tests contrasting similar-sounding words (e.g., subtle vowel or consonant pairs) so learners hear target phonemes before trying to spell or memorize words.
+  3. **Sentence-Based Word Cards:** Vocabulary is learned inside full native-recorded sentences rather than isolated lists so learners absorb natural word order and prosody.
+
+### Teaching Approach
+- **Teaching Methodology:** Combines phonetic minimal-pair ear training, dual-coding mnemonic imagery (personal pictures instead of translations), sentence-context cloze/word-order cards, and an automated Spaced Repetition System (SRS) algorithm.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** High long-term vocabulary retention for disciplined learners—reviewers and book readers consistently praise the spaced-repetition and no-translation image method for locking words into memory. Common user complaints on Reddit and review sites are that creating custom flashcards inside the app feels tedious and time-consuming, explicit grammar explanations are sparse, the app lacks offline mode, and many experienced learners prefer using the book's method directly inside free open-source Anki instead.
+
+### Scalability
+- **Unwritten & Low-Resource Languages:** Very low scalability in the official app, which supports only 12 major commercial languages (such as Spanish, French, German, Italian, Japanese, Korean, Mandarin, and Hebrew) because each course requires curated word lists, native studio recordings, IPA transcriptions, and custom pronunciation videos. While Gabriel Wyner's broader book method can be adapted manually in Anki using field recordings, the software itself depends on written orthography and pre-built corpora.
+
+### Ground Level Languages Comparison
+- **What We Do Better:**
+  - **True Zero-Text & Zero-Orthography Access:** Fluent Forever eliminates L1 translations, yet still forces learners to read target-language spelling, sentences, and IPA symbols from the start—whereas Ground Level Languages removes *all* text and scripts so adults train pure acoustic perception before literacy.
+  - **Zero Card-Creation Friction:** Fluent Forever requires learners to spend significant time searching for images and building personalized flashcards, whereas Ground Level Languages delivers ready-to-explore concrete visual anchors and animal-POV stories immediately.
+  - **AI-Automated Acoustic Slicing & Humming:** Uses `MMS_FA` forced alignment and `TorchCREPE` stripped humming contours to isolate phonemes, syllables, and pitch melodies automatically rather than relying on manually filmed pronunciation videos and written IPA charts.
+  - **Scalable to Unwritten Languages:** Works without standardized writing systems or commercial datasets, making it viable for oral-only and low-resource languages like Taiwanese Hokkien or Ainu.
+- **What Needs Improvement:**
+  - **Long-Term Spaced Repetition (SRS):** Fluent Forever's greatest strength is scheduling review intervals over weeks and years so vocabulary never fades, whereas our current browser prototype runs a single session with no persistent SRS memory.
+  - **Articulatory Mouth/Tongue Guidance:** Fluent Forever's short pronunciation videos clearly show physical tongue and lip placement for unfamiliar sounds, whereas our abstract shapes do not yet demonstrate physical articulation.
+  - **Vocabulary & Sentence Scale:** Fluent Forever guides learners from phonology up through hundreds of sentence-based vocabulary cards and conversational fluency, whereas our prototype currently covers a single Level 0 module.
+- **Additional Comments:** Fluent Forever is our strongest ideological ally on **no L1 translations + minimal-pair ear training before vocabulary**, making it an ideal comparison point—highlighting how Ground Level Languages takes Wyner's anti-translation principle one step further by removing *all* written scripts, IPA, and flashcard-building busywork.
