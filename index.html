@@ -21,7 +21,288 @@
      🧑‍🏫 LESSONS 
      ============================================= -->
     <div id="lessons-wrapper">
+        <!-- lesson progress bar -->
+        <nav id="lesson-nav" class="stage-nav mobile-stepping-stones" aria-label="Lesson progress">
+            <button class="stage-nav-dot active" data-target="story-primer" aria-label="Story Preview"></button>
+            <button class="stage-nav-dot" data-target="vocab-stage" aria-label="Vocabulary Primer"></button>
+            <button class="stage-nav-dot" data-target="story-stage" aria-label="Story Player"></button>
+            <button class="stage-nav-dot" data-target="listening-test" aria-label="Assessments"></button>
+            <button class="stage-nav-dot" data-target="review-stage" aria-label="Review"></button>
+            <button class="stage-nav-dot" data-target="diagnostic-stage" aria-label="Diagnostic"></button>
+        </nav>
 
+        <!-- =============================================
+         🌊 STORY PREVIEW AREA (submerged carousel)
+         ============================================= -->
+        <div id="story-preview-stage" class="lesson-area">
+            <div id="story-preview-pond-area" class="pond-area lesson-pond-area">
+                <div id="pond-decorations-layer" class="pond-decorations-layer">
+                    <!-- insert pond decorations (lilypads, reeds, etc)-->
+                    <div id="pond-surface-layer">
+                        <!-- this is the surface layer of the pond. this is where
+                        reflection and visibility are handled -->
+                        <ul id="story-pond-carousel" class="card-carousel">
+                            <!-- Card items will be inserted here -->
+                        </ul>
+                        <div id="story-pond" class="pond lesson-pond"></div> <!-- this is the main pond element -->
+                    </div>
+                </div>
+            </div>
+        </div><!-- /#story-preview-area -->
+
+        <!-- =============================================
+         🔤 VOCABULARY PRIMER AREA 
+         ============================================= -->
+        <div id="vocab-primer-stage" class="lesson-area">
+            <div id="vocab-primer-wrapper" class="vocab-wrapper">
+                <div id="vocab-card-frame" class="picture-frame primer-frame">
+                    <!-- the primer pic is whatever the currently selected word vocab image is -->
+                    <img id="vocab-primer-pic" class="vocab-pic primer-pic" alt="" />
+                    <div id="vocab-primer-play-btn-wrapper" class="primer-play-btn-wrapper">
+                        <button id="vocab-primer-play-btn" class="primer-play-btn" aria-label="Play word audio">
+                            <!-- Play symbol svg or img — zero text -->
+                        </button>
+                    </div>
+                </div>
+                <ul id="vocab-primer-carousel" class="card-carousel primer-carousel">
+                    <!-- Card items will be inserted here. <li> elements will contain
+                    <img> elements -->
+                </ul>
+            </div>
+            <!---->
+            <div id="sound-breakdown-wrapper" class="breakdown-wrapper sound-breakdown-wrapper">
+                <div id="sound-category-wrapper" class="category-wrapper" role="tablist" aria-label="Breakdown category">
+                    <!-- Category buttons will be inserted here -->
+                    <button class="sound-category">
+                        <!-- insert category img -->
+                    </button>
+                </div>
+                <div id="sound-breadown-stage-wrapper" class="stage-wrapper">
+                    <div id="sound-breakdown-stage-items" class="stage-items-wrapper">
+                        <!-- Category panels will be inserted here -->
+                        <ul class="category-list" role="tabpanel" aria-labelledby="phoneme-category">
+                            <!-- Items injected by script.js -->
+                        </ul>
+                    </div>
+                    <div id="sound-breakdown-stage" class="breakdown-stage"></div>
+                </div>
+            </div>
+        </div><!-- /#vocab-primer-area -->
+
+        <!-- =============================================
+         📖 STORY PLAYER AREA 
+         ============================================= -->
+        <div id="story-lesson-stage" class="lesson-area">
+            <div id="story-area">
+                <div id="story-card-frame" class="picture-frame story-frame">
+                    <img class="story-pic" alt="" />
+                </div>
+                <div id="story-audio-wrapper" class="audio-wrapper">
+                    <div id="story-visualizer-wrapper">
+
+                    </div>
+                    <div id="story-playback-wrapper">
+                        <div id="story-audio-scrubber-wrapper" class="audio-scrubber-wrapper">
+
+                        </div>
+                        <div id="story-playback-btn-wrapper" class="playback-btn-wrapper">
+                            <button id="story-playback-btn" class="playback-btn" aria-label="Play scene audio">
+                                <!-- Play symbol svg or img — zero text -->
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!---->
+            <div id="story-pond-area" class="pond-area lesson-pond-area">
+                <div id="pond-decorations-layer" class="pond-decorations-layer">
+                    <!-- insert pond decorations (lilypads, reeds, etc)-->
+                    <div id="pond-surface-layer">
+                        <!-- this is the surface layer of the pond. this is where
+                        reflection and visibility are handled -->
+                        <ul id="story-pond-carousel" class="card-carousel">
+                            <!-- Card items will be inserted here -->
+                        </ul>
+                        <div id="story-pond" class="pond lesson-pond"></div> <!-- this is the main pond element -->
+                    </div>
+                </div>
+            </div>
+        </div><!-- /#story-lesson-area -->
+
+        <!-- =============================================
+         📝 ASSESSMENT AREA 
+         ============================================= -->
+        <div class="lesson-area assessment-area">
+            <!-- 🗣️ speaking test -->
+            <div id="speaking-test" class="assesment-area speaking-test lesson-area">
+                <div id="speaking-test-area" class="testing-wrapper">
+                    <div id="speaking-question-frame" class="question-frame">
+                        <!-- for questions: the soundwave is on the left and the symbol is on the right -->
+                        <div id="speaking-question-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper">
+
+                        </div>
+                        <div id="speaking-question-symbol-wrapper" class="question-symbol-wrapper symbol-wrapper">
+
+                        </div>
+                    </div>
+                    <div id="speaking-answer-frame" class="answer-frame">
+                        <!-- for questions: the soundwave is on the right and the symbol is on the left -->
+                        <div id="speaking-answer-symbol-wrapper" class="answer-symbol-wrapper symbol-wrapper">
+
+                        </div>
+                        <div id="speaking-answer-soundwave-wrapper" class="soundwave-wrapper answer-soundwave-wrapper">
+
+                        </div>
+                    </div>
+                </div>
+                <!---->
+                <div id="recording-area">
+                    <button class="recording-btn"></button>
+                    <!-- also add an accent line to display behind the button-->
+                </div>
+            </div>
+            <!-- 👂 listening test -->
+            <div id="listening-test" class="assesment-area lesson-area">
+                <div id="listening-audio-question-area" class="assesment-area lesson-area">
+                    <div id="listening-question-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper">
+                        <div id="listening-question" class="audio-question">
+                            <div id="listening-question-symbol-wrapper" class="question-symbol-wrapper symbol-wrapper">
+                                <!-- insert symbol for the question -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!---->
+                <div id="listening-mc-test-area" class="choices-wrapper">
+                    <div id="choice-soundwave-wrapper-1" class="choice-soundwave-wrapper">
+                        <div id="choice-frame-1" class="choice-frame">
+                            <!-- insert choice 1 symbol -->
+                        </div>
+                    </div>
+                    <div id="choice-soundwave-wrapper-2" class="choice-soundwave-wrapper">
+                        <div id="choice-frame-2" class="choice-frame">
+                            <!-- insert choice 2 symbol -->
+                        </div>
+                    </div>
+                </div>
+                <div id="listening-choice-submission-wrapper" class="submission-button-wrapper">
+                    <!-- insert submission button -->
+                </div>
+            </div>
+        </div><!-- /#assessment-area -->
+
+        <!-- =============================================
+         📝 REVIEW AREA 
+         ============================================= -->
+        <div id="review-stage" class="lesson-area">
+            <!-- 🗣️ speaking test review -->
+            <div id="speaking-test-review" class="assesment-area speaking-test lesson-area review-stage">
+                <div id="speaking-review-area" class="testing-wrapper review-wrapper">
+                    <div id="speaking-question-frame" class="question-frame">
+                        <!-- for questions: the soundwave is on the left and the symbol is on the right -->
+                        <div id="speaking-question-review-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper review-soundwave-wrapper">
+
+                        </div>
+                        <div id="speaking-question-symbol-wrapper" class="question-symbol-wrapper symbol-wrapper">
+
+                        </div>
+                    </div>
+
+                    <div id="sound-breakdown-review-wrapper" class="breakdown-wrapper sound-breakdown-wrapper">
+                        <div id="sound-category-wrapper" class="category-wrapper" role="tablist" aria-label="Breakdown category">
+                            <!-- Category buttons will be inserted here -->
+                            <button class="sound-category">
+                                <!-- insert category img -->
+                            </button>
+                        </div>
+                        <div id="sound-breadown-stage-wrapper" class="stage-wrapper">
+                            <div id="sound-breakdown-stage-items" class="stage-items-wrapper">
+                                <!-- Category panels will be inserted here -->
+                                <ul class="category-list" role="tabpanel" aria-labelledby="phoneme-category">
+                                    <!-- Items injected by script.js -->
+                                </ul>
+                            </div>
+                            <div id="sound-breakdown-stage" class="breakdown-stage"></div>
+                        </div>
+                    </div>
+
+                    <div id="speaking-answer-frame" class="answer-frame">
+                        <!-- for questions: the soundwave is on the right and the symbol is on the left -->
+                        <div id="speaking-answer-symbol-wrapper" class="answer-symbol-wrapper symbol-wrapper">
+
+                        </div>
+                        <div id="speaking-answer-review-soundwave-wrapper" class="soundwave-wrapper answer-soundwave-wrapper review-soundwave-wrapper">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 👂 listening test review -->
+            <div id="listening-test-review" class="assesment-area lesson-area review-stage">
+                <div id="listening-audio-question-review-area" class="assesment-area lesson-area">
+                    <div id="listening-question-review-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper review-soundwave-wrapper">
+                        <div id="listening-question-review" class="audio-question">
+                            <div id="listening-question-symbol-review-wrapper" class="question-symbol-wrapper symbol-wrapper">
+                                <!-- insert symbol for the question -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!---->
+                <div id="listening-answer-comparison-area" class="answer-comparison-wrapper">
+                    <div class="correct-answer-wrapper">
+                        <!-- this soundwave wrapper will be left aligned-->
+                        <div class="choice-soundwave-wrapper correct-answer-soundwave-wrapper">
+                            <div class="choice-frame correct-answer-frame">
+                                <!-- insert correct answer symbol -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-answer-wrapper">
+                        <!-- this soundwave wrapper will be right aligned-->
+                        <div class="choice-soundwave-wrapper user-answer-soundwave-wrapper">
+                            <div class="choice-frame user-answer-frame">
+                                <!-- insert user answer symbol -->
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <ol id="review-count-wrapper" class="count-wrapper" aria-label="Review count">
+                <!-- review count items will be inserted here -->
+            </ol>
+        </div><!-- /#review-stage -->
+
+        <!-- =============================================
+         🧪 DIAGNOSTIC AREA 
+         ============================================= -->
+        <div id="diagnostic-stage" class="lesson-area">
+           <div id="listening-diagnostic-progress-wrapper" class="diagnostic-progress-wrapper">
+                <div class="listening-symbol-wrapper symbol-wrapper">
+                    <!-- insert symbol for the question -->
+                </div>
+                <div class="progress-bar-wrapper diagnostic-progress-bar-wrapper">
+                    <div class="progress-bar-frame diagnostic-progress-bar-frame">
+                        <div class="progress-bar bar-fill diagnostic-progress-bar listening-progress-bar"></div>
+                    </div>
+                </div>
+           </div>
+           <!---->
+           <div class="standar-wrapper">
+                <!-- insert diagnostic standard symbol/image -->
+           </div>
+           <!---->
+           <div id="speaking-diagnostic-progress-wrapper" class="diagnostic-progress-wrapper">
+                <div class="speaking-symbol-wrapper symbol-wrapper">
+                    <!-- insert symbol for the question -->
+                </div>
+                <div class="progress-bar-wrapper diagnostic-progress-bar-wrapper">
+                    <div class="progress-bar-frame diagnostic-progress-bar-frame">
+                        <div class="progress-bar bar-fill diagnostic-progress-bar speaking-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /#diagnostic-stage -->
     </div>
 
     <!-- =============================================
@@ -30,524 +311,6 @@
     <div id="home-wrapper">
 
     </div>
-
-    <!-- =============================================
-     📃 MAIN MENU 
-     ============================================= -->
-    <div id="main-menu" class="lesson-stage flow-active">
-        <!-- Layer 0: Simple abstract garden backdrop -->
-        <div class="background" aria-hidden="true">
-            <div class="menu-background-item">
-                <img src="images/ui/main-menu/garden_background.png" alt="">
-            </div>
-        </div>
-
-        <!-- Layer 1: Garden archway in the middle -->
-        <div class="midground" aria-hidden="true">
-            <div class="menu-midground-item" id="main-menu-archway">
-                <img src="images/ui/main-menu/garden_archway.png" alt="">
-            </div>
-        </div>
-
-        <!-- Layer 2: Tree (left), Footpath (center) + Footsteps (centered on footpath), Pond (lower-right) -->
-        <div class="foreground" aria-hidden="true">
-            <div class="menu-foreground-item" id="main-menu-tree">
-                <img src="images/ui/main-menu/garden_tree.png" alt="">
-            </div>
-            <div class="menu-foreground-item" id="main-menu-pathway">
-                <img src="images/ui/main-menu/garden_footpath.png" alt="">
-                <div id="main-menu-footsteps">
-                    <img src="images/ui/main-menu/garden_footsteps.png" alt="">
-                </div>
-            </div>
-            <div class="menu-foreground-item" id="main-menu-pond">
-                <img src="images/ui/main-menu/garden_pond.png" alt="">
-            </div>
-        </div>
-
-        <!-- Upper-left brand mark -->
-        <div class="logo-container">
-            <img src="images/symbols/ground_level_languages_logo_transparent.png" alt="Ground Level Languages" class="logo-img">
-        </div>
-
-        <!-- Right-side interactive orb menu (z-index: 10) -->
-        <ul id="main-menu-wrapper" class="menu-wrapper" aria-label="Language menu">
-            <li class="menu-item orb-en" role="button" tabindex="0" data-lang="en" data-next-stage="language-selection-wrapper" aria-label="English"></li>
-            <li class="menu-item orb-locked orb-1" aria-hidden="true"></li>
-            <li class="menu-item orb-locked orb-2" aria-hidden="true"></li>
-            <li class="menu-item orb-locked orb-3" aria-hidden="true"></li>
-            <li class="menu-item orb-locked orb-4" aria-hidden="true"></li>
-        </ul>
-
-        <!-- Opens the saved results history -->
-        <button class="results-open-btn results-open-menu" aria-label="My results">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 20v-5M12 20V10M19 20V5M3 20h18"/>
-            </svg>
-        </button>
-    </div><!-- /#main-menu -->
-
-    <!-- =============================================
-         🔠🀄 LANGUAGE SELECTION (user can select language. Update #3 will only have English)
-         ============================================= -->
-    <div id="language-selection-wrapper" class="lesson-stage">
-        <ul id="language-seed-tray" class="language-selection lang-select-area">
-            <!-- seeds will be in an arc shape over the mound. If there is only one
-             seed then it will be centered above the mound.-->
-            <template class="language-seed-template">
-                <li class="language-seed-soundwave">
-                    <!-- the language seed wrapper will play a soundwave animation
-                    when selected and play an audio file of the selected language -->
-                    <div class="language-seed-wrapper" data-lang="en" aria-label="English">
-                        <!-- language seed will pulse for the duration of the soundwave
-                        animation -->
-                        <img src="images/ui/lang-select/english_seed.png" class="language-seed-img">  <!-- this will be either an image of a seed or an svg -->
-                        <!-- the seed will have a label after the audio plays to show the
-                        name of the language. I think this will be the only place
-                        before level 0 where text will be allowed. -->
-                        <span class="language-seed-label" aria-hidden="true">
-                            <!-- language name will be displayed here -->
-                        </span>
-                    </div>
-                </li>
-            </template>
-        </ul>
-        <div id="planting-area" class="lang-select-area">
-            <svg class="soil-mound" viewBox="0 0 360 150" aria-hidden="true" focusable="false">
-                <path class="soil-silhouette" d="M8 127 28 115 48 111 62 98 83 92 91 77 111 70 120 54 139 49 148 32 166 28 177 10 195 7 216 15 223 32 243 37 251 53 269 59 279 74 299 80 307 96 327 104 335 117 351 126 343 132 321 130 305 137 283 132 267 140 245 135 227 143 208 135 191 144 171 136 149 143 131 135 110 140 91 132 71 138 54 130 35 135 20 129Z"/>
-                <path class="soil-facet facet-light" d="m28 115 34-17 29-6 12-22 30-21 15-17 18 12-12 20-21 10-15 23-27 9-20 20-26 10Z"/>
-                <path class="soil-facet facet-mid" d="m91 132 20-40 24-7 21-23 21-10 18 9-9 25-22 9-11 27-27 18-18-5Z"/>
-                <path class="soil-facet facet-dark" d="m166 28 11-18 18-3 21 8 7 17 20 5 8 16-16 8-14-13-18 5-15-15Z"/>
-                <path class="soil-facet facet-mid" d="m195 55 27-15 21 13 8 19 28 2 20 22-20 16-23-10-20 8-18-17-21 2-12-17Z"/>
-                <path class="soil-facet facet-light" d="m279 74 20 6 8 16 28 8 16 22-25 4-21-9-14 5-19-15 12-15Z"/>
-                <path class="soil-chip" d="m13 132 13 1-7 4Zm43 2 14 1-9 5Zm89 3 16-1 9 5-14 2Zm75 2 14-4 12 5-12 4Zm88-6 16 1-9 5-14-2Z"/>
-                <g class="soil-grain"><path d="m75 111 7-4 4 5-6 4Zm35-25 6-6 5 4-5 5Zm52-48 5-5 4 4-5 4Zm37 43 6-4 4 5-7 3Zm49 25 6-5 5 4-6 5Zm40 4 5-3 4 4-6 3ZM47 119l5-5 4 4-5 5Zm145 12 6-5 5 4-6 5Z"/></g>
-            </svg>
-        </div>
-    </div><!-- /#language-selection-wrapper -->
-    
-    <!-- =============================================
-         🧭 FLOATING STAGE NAV (Zero-Text Botanical Dots)
-         ============================================= -->
-    <nav class="stage-nav" aria-label="Stages">
-        <button class="stage-nav-dot active" data-target="story-primer" aria-label="Story Preview"></button>
-        <button class="stage-nav-dot" data-target="vocab-stage" aria-label="Vocabulary Stage"></button>
-        <button class="stage-nav-dot" data-target="story-stage" aria-label="Story Player"></button>
-        <button class="stage-nav-dot" data-target="listening-test" aria-label="Listening Test"></button>
-        <button class="stage-nav-dot" data-target="pronunciation-test" aria-label="Pronunciation Test"></button>
-        <button class="stage-nav-dot" data-target="test-review-wrapper" aria-label="Review Stage"></button>
-        <button class="stage-nav-dot" data-target="diagnostic-stage" aria-label="Diagnostic Test"></button>
-    </nav>
-
-    <!-- =============================================
-         🌫️ STORY PREVIEW (veiled teaser carousel)
-         ============================================= -->
-    <div id="story-primer" class="lesson-stage">
-        <div id="lake-wrapper">
-            <div id="story-primer-lake" class="primer-lake story-lake" aria-hidden="true"></div>
-            <ul id="story-preview-carousel" class="story-carousel story-preview-carousel" aria-label="Story preview carousel">
-                <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
-                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                </li>
-                <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
-                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    <!-- the primer shouldn't play audio -->
-                </li>
-                <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
-                    <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                </li>
-            </ul><!-- /#story-preview-carousel -->
-            <!-- the goal is to make the cards look like they are submerged in water -->
-            <div id="obscured-story-lake" class="primer-lake story-lake" aria-hidden="true"></div>
-            <div id="lake-decorations-container" aria-hidden="true">
-                <svg class="lake-decorations-svg" viewBox="0 0 1192 712" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Curved botanical stems -->
-                    <path d="M235 450 C310 530, 415 510, 465 375 C500 280, 560 230, 775 215" fill="none" stroke="#52B788" stroke-width="14" stroke-linecap="round" opacity="0.88"/>
-                    <path d="M460 390 C540 435, 650 385, 725 275" fill="none" stroke="#52B788" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
-                    <path d="M510 475 C630 560, 780 540, 885 435" fill="none" stroke="#52B788" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
-                    <!-- Left lilypad -->
-                    <path d="M235 355 A78 72 0 1 0 285 415 L235 385 Z" fill="#52B788" opacity="0.92"/>
-                    <!-- Upper-right lilypad -->
-                    <path d="M775 185 A54 48 0 1 0 818 220 L775 198 Z" fill="#52B788" opacity="0.92"/>
-                    <!-- Lower-right lilypad -->
-                    <path d="M905 420 A68 62 0 1 0 855 462 L905 435 Z" fill="#52B788" opacity="0.92"/>
-                </svg>
-            </div>
-        </div>
-
-        <button class="lesson-next-btn stage-corner-next-btn story-primer-next-btn" data-next-stage="vocab-stage" aria-label="Next step" aria-disabled="true" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
-        </button>
-    </div><!-- /#story-primer -->
-
-    <!-- =============================================
-         🌿 VOCAB STAGE
-         ============================================= -->
-    <div id="vocab-stage" class="lesson-stage">
-
-        <!-- =========================================
-             🖼️ PICTURE CAROUSEL
-             ========================================= -->
-        <ul id="picture-carousel" class="vocab-item-wrapper" aria-label="Vocabulary picture carousel">
-
-            <!-- Previous card -->
-            <li class="carousel-card prev" data-index="4" role="button" tabindex="0" aria-label="Previous word">
-                <div class="picture-frame">
-                    <img class="carousel-pic" alt="" />
-                </div>
-            </li>
-
-            <!-- Active (center) card -->
-            <li class="carousel-card active" data-index="0" role="button" tabindex="0" aria-label="Current word">
-                <div class="picture-frame">
-                    <img class="carousel-pic" alt="" />
-                </div>
-                <button class="carousel-play-btn" aria-label="Play word audio">
-                    <!-- Play triangle rendered purely via CSS/SVG — zero text -->
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
-                    </svg>
-                </button>
-            </li>
-
-            <!-- Next card -->
-            <li class="carousel-card next" data-index="1" role="button" tabindex="0" aria-label="Next word">
-                <div class="picture-frame">
-                    <img class="carousel-pic" alt="" />
-                </div>
-            </li>
-
-        </ul><!-- /#picture-carousel -->
-
-
-        <!-- =========================================
-             🔡 WORD BREAKDOWN CONTAINER
-             ========================================= -->
-        <div id="breakdown-wrapper">
-
-            <!-- ── Category switcher circles ── -->
-            <div id="category-wrapper" role="tablist" aria-label="Breakdown category">
-
-                <!-- Phonemes button -->
-                <div class="breakdown-frame breakdown-category active"
-                     id="phoneme-category"
-                     role="tab"
-                     tabindex="0"
-                     aria-selected="true"
-                     aria-controls="phoneme-panel"
-                     data-category="phoneme"
-                     title="Phonemes">
-                    <img src="images/symbols/phonemes_transparent.png" alt="" class="category-img" aria-hidden="true">
-                </div>
-
-                <!-- Syllables button -->
-                <div class="breakdown-frame breakdown-category"
-                     id="syllable-category"
-                     role="tab"
-                     tabindex="0"
-                     aria-selected="false"
-                     aria-controls="syllable-panel"
-                     data-category="syllable"
-                     title="Syllables">
-                    <img src="images/symbols/syllables_transparent.png" alt="" class="category-img" aria-hidden="true">
-                </div>
-
-                <!-- Tone button -->
-                <div class="breakdown-frame breakdown-category"
-                     id="tone-category"
-                     role="tab"
-                     tabindex="0"
-                     aria-selected="false"
-                     aria-controls="tone-panel"
-                     data-category="tone"
-                     title="Tones">
-                    <img src="images/symbols/tones_transparent.png" alt="" class="category-img" aria-hidden="true">
-                </div>
-
-            </div><!-- /#category-wrapper -->
-
-
-            <!-- ── Stage: horizontal timeline with shapes ── -->
-            <div id="stage-wrapper">
-                <div class="stage-items-wrapper">
-
-                    <!-- PHONEME PANEL -->
-                    <ul class="category-list all-phonemes-list active"
-                        id="phoneme-panel"
-                        role="tabpanel"
-                        aria-labelledby="phoneme-category">
-                        <!-- Items injected by script.js -->
-                    </ul>
-
-                    <!-- SYLLABLE PANEL -->
-                    <ul class="category-list syllable-list"
-                        id="syllable-panel"
-                        role="tabpanel"
-                        aria-labelledby="syllable-category">
-                        <!-- Items injected by script.js -->
-                    </ul>
-
-                    <!-- TONE PANEL -->
-                    <ul class="category-list tone-list"
-                        id="tone-panel"
-                        role="tabpanel"
-                        aria-labelledby="tone-category">
-                        <!-- Items injected by script.js -->
-                    </ul>
-
-                </div><!-- /.stage-items-wrapper -->
-
-                <!-- The horizon line -->
-                <div id="breakdown-stage"></div>
-
-            </div><!-- /#stage-wrapper -->
-
-        </div><!-- /#breakdown-wrapper -->
-
-        <button class="lesson-next-btn vocab-next-btn" data-next-stage="story-stage" aria-label="Next step" aria-disabled="true" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
-        </button>
-
-    </div><!-- /#vocab-stage -->
-
-    <!-- =============================================
-         📖 STORY PLAYER (clear scenes + sentence audio)
-         ============================================= -->
-    <div id="story-stage" class="lesson-stage">
-        <div id="story-pic-wrapper" class="story-area">
-            <button class="story-scene-prev" aria-label="Previous step" aria-disabled="true" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 12H5M11 18l-6-6 6-6"/>
-                </svg>
-            </button>
-                <div id="story-stage-wrapper" class="story-area">
-                    <div class="picture-frame">
-                        <img class="story-stage-pic" alt="" />
-                        <button class="story-card-play-btn" aria-label="Replay scene">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <polygon points="6,3 20,12 6,21" fill="#F7F4EB"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <!-- One dot per sentence: lights up while spoken, tap to replay -->
-                    <ul id="story-sentence-track" class="story-sentence-track" aria-label="Scene sentences">
-                        <!-- Items injected by script.js -->
-                    </ul>
-                </div>
-            <button class="story-scene-next" aria-label="Next step" aria-disabled="true" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6"/>
-                </svg>
-            </button>
-        </div>
-        <div id="story-pond-wrapper" class="story-area">
-            <div id="story-pond" class="story-lake">
-                <ul id="pond-reflection-carousel" class="story-carousel story-player-carousel" aria-label="Story scenes">
-                    <!--
-                    Cards in this area act as water reflections. The current card in 
-                    the carousel is a reflected version of the current card in
-                    <div id="story-stage-wrapper">. The previous and next cards are 
-                    submerged versions of the previous and next cards in the carousel.
-                    The reflection is achieved by flipping the image vertically and 
-                    applying a gradient mask to simulate water reflection.
-                    -->
-                    <li class="carousel-card prev" role="button" tabindex="0" aria-label="Previous scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    </li>
-                    <li class="carousel-card active" role="button" tabindex="0" aria-label="Current scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    </li>
-                    <li class="carousel-card next" role="button" tabindex="0" aria-label="Next scene">
-                        <div class="picture-frame"><img class="carousel-pic" alt="" /></div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <button class="lesson-next-btn stage-corner-next-btn story-next-btn" data-next-stage="listening-test" aria-label="Next step" aria-disabled="true" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
-        </button>
-    </div><!-- /#story-stage -->
-
-    <!-- =============================================
-         📝 ASSESSMENT STAGE
-         ============================================= -->
-    <div id="assessment-stage">
-        <!-- 👂 listening test 👂 -->
-        <div class="assessment-wrapper lesson-stage" id="listening-test">
-            <div class="listening-choice choice-1 symbol-frame" role="button" aria-label="First sound choice" tabindex="0">
-                <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 94,88 6,88" fill="#C86D51"/></svg>
-            </div>
-
-            <div class="listening-question symbol-frame" role="button" aria-label="Play sound" tabindex="0">
-                <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50h10l8-18 12 36 12-42 12 48 10-24 8 0" fill="none" stroke="#2D6A4F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-
-            <div class="listening-choice choice-2 symbol-frame" role="button" aria-label="Second sound choice" tabindex="0">
-                <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,5 61,36 94,36 67,55 77,88 50,68 23,88 33,55 6,36 39,36" fill="#2A85A8"/></svg>
-            </div>
-
-            <button class="listening-confirm-btn" type="button" aria-label="Confirm selected sound" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m5 12 4 4L19 6"/>
-                </svg>
-            </button>
-        </div><!-- /#👂 listening test 👂 -->
-
-        <!-- 🗣️ pronunciation test 🗣️ -->
-        <div class="assessment-wrapper lesson-stage" id="pronunciation-test">
-            <div class="pronunciation-stage-inner">
-                <!-- Top-Right Target Row -->
-                <div class="pronunciation-task-wrapper" id="pronunciation-target-wrapper">
-                    <div class="pronunciation-task question" id="pronunciation-target" role="button" tabindex="0" aria-label="Play target native sound">
-                        <!-- Target soundwave on the left -->
-                        <div class="pronunciation-soundwave soundwave" id="pronunciation-target-soundwave"></div>
-                        <!-- Circular native trigger on the right -->
-                        <div class="pronunciation-symbol-frame symbol-frame" id="pronunciation-symbol-frame">
-                            <svg viewBox="0 0 100 100" class="native-target-svg" aria-hidden="true">
-                                <circle cx="50" cy="50" r="42" fill="#EFECE2" stroke="#2D6A4F" stroke-width="3.5"/>
-                                <circle cx="50" cy="50" r="14" fill="#2D6A4F"/>
-                                <path d="M 28,50 A 22,22 0 0,1 72,50" fill="none" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
-                                <path d="M 28,50 A 22,22 0 0,0 72,50" fill="none" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/>
-                                <path d="M 20,50 A 30,30 0 0,1 80,50" fill="none" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" opacity="0.75"/>
-                                <path d="M 20,50 A 30,30 0 0,0 80,50" fill="none" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" opacity="0.75"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom-Left Practice Row -->
-                <div class="pronunciation-task-wrapper" id="pronunciation-practice-wrapper">
-                    <div class="pronunciation-task practice" id="pronunciation-practice" role="button" tabindex="0" aria-label="Play recorded practice sound">
-                        <!-- Circular speaking-profile badge on the left -->
-                        <div class="pronunciation-symbol-frame symbol-frame" id="pronunciation-practice-symbol-frame">
-                            <img src="images/symbols/speaking_transparent.png" alt="" class="symbol-img" aria-hidden="true">
-                        </div>
-                        <!-- Practice soundwave on the right -->
-                        <div class="pronunciation-soundwave soundwave" id="pronunciation-practice-soundwave"></div>
-                    </div>
-                </div>
-
-                <!-- 🔴 Record Track (--- ● ---) 🔴 -->
-                <div class="record-btn-wrapper" id="pronunciation-btn-wrapper">
-                    <button class="record-btn" id="pronunciation-record-btn" aria-label="Record pronunciation">
-                        <!-- Tactile terracotta circle with botanical pulse — zero text -->
-                    </button>
-                </div>
-            </div>
-        </div><!-- /#🗣️ pronunciation test 🗣️ -->
-
-        <!-- 🔄 test review 🔄 -->
-        <div class="review-wrapper lesson-stage" id="test-review-wrapper">
-            <!-- user review column (left) -->
-            <div class="review-column" id="user-review-column">
-                <ul class="review-list" id="user-review-list">
-                    <!-- optional items injected by script.js -->
-                </ul>
-                <div class="test-review-item" id="user-review-item">
-                    <!-- Centered user recorded soundwave at top -->
-                    <div class="review-soundwave soundwave" id="user-review-soundwave" role="button" tabindex="0" aria-label="Replay recorded pronunciation"></div>
-                    <!-- Replay symbol in lower-left corner -->
-                    <div class="review-icon-container" id="user-review-icon-container" role="button" tabindex="0" aria-label="Replay recorded pronunciation">
-                        <svg viewBox="0 0 40 40" class="replay-svg" aria-hidden="true">
-                            <circle cx="20" cy="20" r="18" fill="rgba(255,255,255,0.85)"/>
-                            <path d="M 14,20 A 7,7 0 1,1 21,27" fill="none" stroke="#C86D51" stroke-width="2.6" stroke-linecap="round"/>
-                            <polygon points="10,16 16,19 12,23" fill="#C86D51"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- results column (center) -->
-            <div class="review-column" id="results-review-column">
-                <div class="results-divider-line"></div>
-                <div class="results-badge" id="results-badge" aria-label="Pronunciation comparison result">
-                    <svg viewBox="0 0 60 60" class="results-match-svg" aria-hidden="true">
-                        <circle cx="30" cy="30" r="24" fill="#52B788"/>
-                        <polyline points="19,31 27,39 42,22" fill="none" stroke="#F7F4EB" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <ul class="review-list" id="results-review-list">
-                    <!-- items injected by script.js -->
-                </ul>
-            </div>
-
-            <!-- target review column (right) -->
-            <div class="review-column" id="target-review-column">
-                <ul class="review-list" id="target-review-list">
-                    <!-- optional items injected by script.js -->
-                </ul>
-                <div class="test-review-item" id="target-review-item">
-                    <!-- Centered target soundwave at top -->
-                    <div class="review-soundwave soundwave" id="target-review-soundwave" role="button" tabindex="0" aria-label="Replay native target pronunciation"></div>
-                    <!-- Replay symbol in lower-right corner -->
-                    <div class="review-icon-container" id="target-review-icon-container" role="button" tabindex="0" aria-label="Replay native target pronunciation">
-                        <svg viewBox="0 0 40 40" class="replay-svg" aria-hidden="true">
-                            <circle cx="20" cy="20" r="18" fill="rgba(255,255,255,0.85)"/>
-                            <path d="M 14,20 A 7,7 0 1,1 21,27" fill="none" stroke="#2D6A4F" stroke-width="2.6" stroke-linecap="round"/>
-                            <polygon points="10,16 16,19 12,23" fill="#2D6A4F"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <button class="lesson-next-btn review-next-btn" aria-label="Continue to diagnosis">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6"/>
-                </svg>
-            </button>
-        </div><!-- /#🔄 test review 🔄 -->
-
-        <!-- 🗣️🩺👂 pronunciation & speaking diagnostic 🗣️🩺👂 -->
-        <div class="pron-speaking-diagnostic-wrapper lesson-stage" id="diagnostic-stage">
-            <!-- Progress bar for hearing diagnostic -->
-            <div class="progress-container diagnostic-progress-container" id="hearing-progress-container">
-                <div class="progress-bar diagnostic-progress-bar" id="hearing-progress-bar">
-                    <div class="progress-symbol diagnostic-progress-symbol symbol-frame" id="hearing-progress-symbol-frame">
-                        <span class="progress-dot progress-indicator" aria-hidden="true"></span>
-                    </div>
-                    <div class="progress-fill diagnostic-progress-fill hearing-side-fill" id="hearing-progress-fill"></div>
-                </div>
-            </div>
-
-            <!-- Diagnostic standard -->
-            <div class="standard-wrapper" id="diagnostic-standard-wrapper">
-                <div class="diagnostic-standard mountain-meter">
-                    <svg viewBox="0 0 240 220" aria-hidden="true"><path d="M120 8 232 212H8Z" fill="#EFECE2" stroke="#D3CEB6" stroke-width="5" stroke-linejoin="round"/></svg>
-                </div>
-            </div>
-
-            <!-- Progress bar for pronunciation diagnostic -->
-            <div class="progress-container diagnostic-progress-container" id="pronunciation-progress-container">
-                <div class="progress-bar diagnostic-progress-bar" id="pronunciation-progress-bar">
-                    <div class="progress-symbol diagnostic-progress-symbol symbol-frame" id="pronunciation-progress-symbol-frame">
-                        <span class="progress-dot progress-indicator" aria-hidden="true"></span>
-                    </div>
-                    <div class="progress-fill diagnostic-progress-fill pronunciation-side-fill" id="pronunciation-progress-fill"></div>
-                </div>
-            </div>
-
-            <button class="lesson-next-btn diagnostic-restart-btn" aria-label="Restart lesson">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>
-                </svg>
-            </button>
-
-            <!-- Opens the saved results history -->
-            <button class="results-open-btn results-open-diagnostic" aria-label="My results">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 20v-5M12 20V10M19 20V5M3 20h18"/>
-                </svg>
-            </button>
-        </div><!-- /#🔄 test review 🔄 -->
-
-    </div><!-- /#assessment-stage -->
 
     <!-- 🌱 saved results history (zero-text) 🌱 -->
     <div id="results-history" class="lesson-stage" aria-label="My results">
