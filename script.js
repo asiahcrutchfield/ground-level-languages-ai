@@ -181,13 +181,12 @@ const viewedStoryScenes   = new Set();
 // 9-Stage Level 0 Guided Flow (Update #3)
 const STAGE_IDS = [
   'start-screen',
-  'language-selection-wrapper',
-  'story-primer',
-  'vocab-stage',
-  'story-stage',
+  'story-preview-stage',
+  'vocab-primer-stage',
+  'story-lesson-stage',
+  'speaking-test',
   'listening-test',
-  'pronunciation-test',
-  'test-review-wrapper',
+  'review-stage',
   'diagnostic-stage',
   'results-history' // not a lesson step: opened from the menu or diagnostic
 ];
@@ -423,13 +422,22 @@ function renderThreeSlotCarousel(listEl, items, activeIdx, { loop = true, isStor
       const img = el.querySelector('.carousel-pic');
       if (img) {
         if (isStoryScene) {
-          setImgWithFallback(img, item.visual_url, item.placeholder_id || item.id);
+          setImgWithFallback(img, storyTemporaryVisual(item), item.placeholder_id || item.id);
         } else {
           setImgWithFallback(img, item.visual_url, item.id);
         }
       }
     }
   });
+}
+
+function storyTemporaryVisual(scene) {
+  const temporaryVisuals = {
+    sun: 'images/visuals/cat.jpg',
+    food: 'images/visuals/dog.jpg',
+    bush: 'images/visuals/tree.jpg'
+  };
+  return scene?.visual_url || temporaryVisuals[scene?.placeholder_id] || null;
 }
 
 function bindThreeSlotCarousel(listEl, { onStep, onActivate: onAct, onPlay }) {
@@ -475,6 +483,8 @@ function bindThreeSlotCarousel(listEl, { onStep, onActivate: onAct, onPlay }) {
    8. VOCABULARY STAGE RENDERING & BREAKDOWN
    ============================================================ */
 const pictureCarousel = document.getElementById('picture-carousel');
+const vocabPrimerPic  = document.getElementById('vocab-primer-pic');
+const vocabPrimerPlayBtn = document.getElementById('vocab-primer-play-btn');
 const catBtns         = Array.from(document.querySelectorAll('.breakdown-category'));
 const phonemePanel    = document.getElementById('phoneme-panel');
 const syllablePanel   = document.getElementById('syllable-panel');
@@ -498,6 +508,7 @@ function renderBreakdown() {
   if (!VOCAB || VOCAB.length === 0) return;
   const word = VOCAB[activeIndex];
   if (!word) return;
+  setImgWithFallback(vocabPrimerPic, word.visual_url, word.id);
 
   if (phonemePanel) {
     phonemePanel.innerHTML = '';
@@ -1107,9 +1118,10 @@ function updateActiveWordPronunciation() {
    10. STORY PREVIEW & STORY PLAYER
    ============================================================ */
 const previewCarousel      = document.getElementById('story-preview-carousel');
-const storyStage           = document.getElementById('story-stage');
-const storyStagePic        = document.querySelector('.story-stage-pic');
+const storyStage           = document.getElementById('story-lesson-stage');
+const storyStagePic        = document.querySelector('.story-pic');
 const storyStagePlayBtn    = document.querySelector('.story-card-play-btn');
+const storyPlaybackBtn     = document.getElementById('story-playback-btn');
 const storyScenePrevBtn    = document.querySelector('.story-scene-prev');
 const storySceneNextBtn    = document.querySelector('.story-scene-next');
 const pondCarousel         = document.getElementById('pond-reflection-carousel');
@@ -1212,7 +1224,18 @@ async function narrateScene(sceneIdx, fromSentence = 0, onlyOne = false) {
 }
 
 function renderStoryPreview() {
-  renderThreeSlotCarousel(previewCarousel, STORY.scenes, previewIndex, { loop: true, isStoryScene: true });
+  const previewPlaceholders = [
+    'images/visuals/cat.jpg',
+    'images/visuals/dog.jpg',
+    'images/visuals/tree.jpg',
+    'images/visuals/walk.gif',
+    'images/visuals/jump.gif'
+  ];
+  const previewScenes = STORY.scenes.map((scene, index) => ({
+    ...scene,
+    visual_url: scene.visual_url || previewPlaceholders[index % previewPlaceholders.length]
+  }));
+  renderThreeSlotCarousel(previewCarousel, previewScenes, previewIndex, { loop: true, isStoryScene: true });
 }
 
 function markScenePreviewed(sceneIdx) {
@@ -1260,7 +1283,7 @@ function showStoryScene(sceneIdx, narrate = true) {
 
   // Update main story stage upper card
   if (storyStagePic && scene) {
-    setImgWithFallback(storyStagePic, scene.visual_url, scene.placeholder_id || scene.id);
+    setImgWithFallback(storyStagePic, storyTemporaryVisual(scene), scene.placeholder_id || scene.id);
   }
 
   // Update lower pond reflection carousel
@@ -1285,7 +1308,7 @@ function showStoryScene(sceneIdx, narrate = true) {
 /* ============================================================
    11. ASSESSMENT & DIAGNOSTIC FLOW
    ============================================================ */
-const stageNavDots           = Array.from(document.querySelectorAll('.stage-nav-dot'));
+const stageNavDots           = Array.from(document.querySelectorAll('.stage-nav-dot, .testing-nav-dot'));
 const listeningStage         = document.getElementById('listening-test');
 const listeningPrompt        = listeningStage?.querySelector('.listening-question');
 const listeningChoices       = listeningStage ? Array.from(listeningStage.querySelectorAll('.listening-choice')) : [];
@@ -1344,6 +1367,7 @@ function goToStage(stageId) {
   stopStoryNarration();
   currentStageIdx = nextIndex;
   document.body.classList.toggle('start-screen-active', stageId === 'start-screen');
+  document.body.classList.toggle('assessment-testing-active', ['speaking-test', 'listening-test'].includes(stageId));
 
   STAGE_IDS.forEach((id) => {
     const el = document.getElementById(id);
@@ -1353,20 +1377,20 @@ function goToStage(stageId) {
     }
   });
 
-  if (stageId === 'test-review-wrapper') reviewNextBtn?.classList.add('unlocked');
+  if (stageId === 'review-stage') reviewNextBtn?.classList.add('unlocked');
   if (stageId === 'diagnostic-stage') diagnosticRestartBtn?.classList.add('unlocked');
   updateStageDots();
 
-  if (stageId === 'story-primer') renderStoryPreview();
-  if (stageId === 'story-stage') showStoryScene(storyIndex);
+  if (stageId === 'story-preview-stage') renderStoryPreview();
+  if (stageId === 'story-lesson-stage') showStoryScene(storyIndex);
   if (stageId === 'listening-test') startListeningRound();
-  if (['listening-test', 'pronunciation-test', 'test-review-wrapper'].includes(stageId)) preloadPhonemeModel();
-  if (stageId === 'pronunciation-test') startPronunciationRound();
+  if (['listening-test', 'speaking-test', 'review-stage'].includes(stageId)) preloadPhonemeModel();
+  if (stageId === 'speaking-test') startPronunciationRound();
   if (stageId === 'diagnostic-stage') {
     startDiagnosticOverview();
     finishResultSession();
   }
-  if (stageId === 'test-review-wrapper') updateActiveWordPronunciation();
+  if (stageId === 'review-stage') updateActiveWordPronunciation();
   if (stageId === 'results-history') renderResultsHistory();
 }
 
@@ -1387,7 +1411,7 @@ function startListeningRound() {
   listeningStage?.classList.remove('round-complete');
   listeningChoices.forEach((choice) => choice.classList.remove('correct', 'incorrect', 'selected', 'previewed'));
   listeningChoices.forEach((choice) => choice.setAttribute('aria-pressed', 'false'));
-  if (listeningConfirmBtn) listeningConfirmBtn.hidden = true;
+  if (listeningConfirmBtn) listeningConfirmBtn.disabled = true;
   setProgress(hearingFill, hearingIndicator, 0);
   if (hearingSideFill) hearingSideFill.style.height = '0%';
   startListeningTrial();
@@ -1410,7 +1434,7 @@ function startListeningTrial() {
   listeningSelectedSide = null;
   listeningChoices.forEach((choice) => choice.classList.remove('correct', 'incorrect', 'selected', 'previewed'));
   listeningChoices.forEach((choice) => choice.setAttribute('aria-pressed', 'false'));
-  if (listeningConfirmBtn) listeningConfirmBtn.hidden = true;
+  if (listeningConfirmBtn) listeningConfirmBtn.disabled = true;
   hearingPromptStartedAt = performance.now();
   playAudio(getTargetAudio(word));
   listeningPrompt?.classList.add('playing');
@@ -1422,7 +1446,7 @@ function completeListeningTrial(choice, side) {
   const selected = listeningOffer[side];
   if (!selected) return;
   listeningChoiceLocked = true;
-  if (listeningConfirmBtn) listeningConfirmBtn.hidden = true;
+  if (listeningConfirmBtn) listeningConfirmBtn.disabled = true;
   playAudio(selected.audioUrl);
   const correct = selected.id === listeningCorrectChoiceId && side === hearingPromptSide;
   choice.classList.remove('correct', 'incorrect', 'selected');
@@ -1446,7 +1470,7 @@ function completeListeningTrial(choice, side) {
 
   if (listeningTrialsCompleted >= 3) {
     listeningStage?.classList.add('round-complete');
-    window.setTimeout(() => goToStage('pronunciation-test'), 700);
+    window.setTimeout(() => goToStage('speaking-test'), 700);
     return;
   }
   window.setTimeout(() => {
@@ -1479,10 +1503,10 @@ function startPronunciationRound() {
 }
 
 function handlePronunciationRecorded() {
-  if (STAGE_IDS[currentStageIdx] !== 'pronunciation-test') return;
+  if (STAGE_IDS[currentStageIdx] !== 'speaking-test') return;
   pronunciationTrialsCompleted += 1;
   if (pronunciationTrialsCompleted >= 2) {
-    window.setTimeout(() => goToStage('test-review-wrapper'), 850);
+    window.setTimeout(() => goToStage('review-stage'), 850);
     return;
   }
   window.setTimeout(() => {
@@ -1537,7 +1561,7 @@ function restartLessonFlow() {
   if (pronSideFill) pronSideFill.style.height = '0%';
   updateReviewBadge(false);
   updateActiveWordPronunciation();
-  goToStage('story-primer');
+  goToStage('story-preview-stage');
 }
 
 /* ============================================================
@@ -1580,7 +1604,7 @@ function setupMainMenuAndLanguage() {
 
   const plantingArea = document.getElementById('planting-area');
   if (plantingArea) {
-    onActivate(plantingArea, () => goToStage('story-primer'));
+    onActivate(plantingArea, () => goToStage('story-preview-stage'));
   }
 }
 
@@ -1592,6 +1616,14 @@ function setupVocabEvents() {
       playAudio(VOCAB[activeIndex].full_audio_url);
     }
   });
+
+  if (vocabPrimerPlayBtn) {
+    onActivate(vocabPrimerPlayBtn, (event) => {
+      event.stopPropagation();
+      markWordExplored(VOCAB[activeIndex]?.id);
+      playAudio(getTargetAudio(VOCAB[activeIndex]));
+    });
+  }
 
   catBtns.forEach((btn) => {
     onActivate(btn, () => setActiveCategory(btn.dataset.category));
@@ -1625,6 +1657,10 @@ function setupStoryEvents() {
       setTimeout(() => storyStagePlayBtn.classList.remove('playing'), 900);
       narrateScene(storyIndex);
     });
+  }
+
+  if (storyPlaybackBtn) {
+    onActivate(storyPlaybackBtn, () => narrateScene(storyIndex));
   }
 
   if (storyScenePrevBtn) {
@@ -1739,7 +1775,7 @@ function setupListeningEvents() {
         candidate.setAttribute('aria-pressed', candidate === choice ? 'true' : 'false');
       });
       choice.classList.add('selected', 'previewed');
-      if (listeningConfirmBtn) listeningConfirmBtn.hidden = false;
+      if (listeningConfirmBtn) listeningConfirmBtn.disabled = false;
       playAudio(offeredSound.audioUrl);
     });
   });
@@ -1758,8 +1794,8 @@ function setupStageNavigation() {
   });
 
   const nextBtnMap = [
-    { btn: primerNextBtn, nextStage: 'vocab-stage' },
-    { btn: vocabNextBtn, nextStage: 'story-stage' },
+    { btn: primerNextBtn, nextStage: 'vocab-primer-stage' },
+    { btn: vocabNextBtn, nextStage: 'story-lesson-stage' },
     { btn: storyNextBtn, nextStage: 'listening-test' },
     { btn: reviewNextBtn, nextStage: 'diagnostic-stage' },
   ];
@@ -2022,7 +2058,7 @@ const resultsListeningList = document.getElementById('results-listening-list');
 const resultsPronunciationList = document.getElementById('results-pronunciation-list');
 const resultsDetail = document.getElementById('results-session-detail');
 const resultsEmpty = document.querySelector('#results-history .results-empty');
-let resultsReturnStageId = 'main-menu';
+let resultsReturnStageId = 'story-preview-stage';
 let selectedHistorySessionId = null;
 
 function visibleHistorySessions() {
@@ -2180,7 +2216,7 @@ function openResultsHistory() {
 function setupResultsHistory() {
   document.querySelectorAll('.results-open-btn').forEach((btn) => onActivate(btn, openResultsHistory));
   const backBtn = document.querySelector('.results-back-btn');
-  if (backBtn) onActivate(backBtn, () => goToStage(resultsReturnStageId || 'main-menu'));
+  if (backBtn) onActivate(backBtn, () => goToStage(resultsReturnStageId || 'story-preview-stage'));
 }
 
 /* ============================================================
@@ -2214,7 +2250,7 @@ function init() {
       if (!story) throw new Error('no scenes');
       STORY = story;
       renderStoryPreview();
-      showStoryScene(Math.min(storyIndex, STORY.scenes.length - 1), STAGE_IDS[currentStageIdx] === 'story-stage');
+      showStoryScene(Math.min(storyIndex, STORY.scenes.length - 1), STAGE_IDS[currentStageIdx] === 'story-lesson-stage');
     })
     .catch((err) => console.warn('story_data.json unavailable; using built-in story:', err));
 
