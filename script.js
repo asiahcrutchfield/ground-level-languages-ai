@@ -180,7 +180,7 @@ const viewedStoryScenes   = new Set();
 
 // 9-Stage Level 0 Guided Flow (Update #3)
 const STAGE_IDS = [
-  'main-menu',
+  'start-screen',
   'language-selection-wrapper',
   'story-primer',
   'vocab-stage',
@@ -1343,6 +1343,7 @@ function goToStage(stageId) {
   if (nextIndex < 0) return;
   stopStoryNarration();
   currentStageIdx = nextIndex;
+  document.body.classList.toggle('start-screen-active', stageId === 'start-screen');
 
   STAGE_IDS.forEach((id) => {
     const el = document.getElementById(id);

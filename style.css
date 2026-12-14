@@ -309,6 +309,92 @@ button {
    Merged stage visibility, geometry, canvas backgrounds, and
    guided-flow transitions across all 9 stages.
    ============================================================ */
+#start-screen {
+  background: var(--alabaster) !important;
+  overflow: hidden;
+}
+
+body.guided-flow.start-screen-active #lessons-wrapper,
+body.guided-flow.start-screen-active #onboarding-wrapper .onboarding-screen:not(#start-screen) {
+  display: none !important;
+}
+
+.start-screen-composition {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(82vw, 360px);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.start-screen-soundwaves {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.soundwave-ring {
+  position: absolute;
+  width: var(--ring-size);
+  aspect-ratio: 1;
+  border: 2px solid rgba(42, 133, 168, .62);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(42, 133, 168, .08);
+  animation: startWavePulse 5.6s ease-out infinite;
+}
+
+#start-screen .soundwave-ring { display: block; }
+
+.soundwave-ring-1 { --ring-size: 52%; animation-delay: 0s; }
+.soundwave-ring-2 { --ring-size: 70%; animation-delay: 1.4s; }
+.soundwave-ring-3 { --ring-size: 88%; animation-delay: 2.8s; }
+.soundwave-ring-4 { --ring-size: 100%; animation-delay: 4.2s; }
+
+.seed-packet {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  animation: seedPacketPulse 4.8s ease-in-out infinite;
+}
+
+.seed-packet-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.seed-packet-logo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36%;
+  aspect-ratio: 1;
+  padding: 0;
+  margin-top: 2%;
+  background: transparent;
+}
+
+.seed-packet-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+@keyframes startWavePulse {
+  0%, 8% { opacity: .72; transform: scale(.86); }
+  55% { opacity: .84; }
+  100% { opacity: .18; transform: scale(1.08); }
+}
+
+@keyframes seedPacketPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
 .lesson-stage {
   display: flex;
   flex-direction: column;
@@ -1764,6 +1850,8 @@ body.guided-flow #test-review-wrapper.flow-active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .soundwave-ring,
+  .seed-packet { animation: none; }
   body.guided-flow .lesson-stage,
   #main-menu-wrapper .orb-en,
   .lesson-next-btn.unlocked,
