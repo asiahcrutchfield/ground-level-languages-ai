@@ -15,37 +15,49 @@
 ## Duolingo
 
 ### Link(s)
-
+- Official Website: [Duolingo](https://www.duolingo.com/)
+- App Store Listing: [Duolingo: Language Lessons](https://apps.apple.com/us/app/duolingo-language-lessons/id570060128)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Learn a language for free in just a few minutes a day with fun, bite-sized, game-like lessons ("The world's #1 way to learn a language").
+- **Target Audience:** Mass-market casual learners, students, travelers, and beginners of all ages looking for an accessible, low-commitment daily language habit across 40+ courses.
+- **Onboarding:** Uses a "play first, profile second" flow—new users pick a target language, answer brief questions about how they heard about Duolingo, their current proficiency, learning motivation, and daily time goal (Casual to Intense), then complete an interactive mini-lesson or placement test *before* being asked to create an account or consider Super Duolingo / Duolingo Max subscriptions.
+- **Marketing Methods:** Viral social media and meme marketing centered on mascot Duo the Owl (TikTok, YouTube Shorts, Instagram), push-notification culture, App Store featuring, word-of-mouth referrals, and institutional products like the Duolingo English Test and Duolingo for Schools.
 
 ### Design 
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Bright, high-contrast mobile-first interface built around a single vertical scrolling **"Learning Path"** of stepping-stone unit nodes grouped into themed sections, flanked by a top stats bar (course flag, streak flame, gems/XP, hearts/energy) and a bottom navigation bar (Learn, Practice/Characters, Leaderboards, Quests, Profile). Exercise screens present a character speech bubble with written prompts, a clickable word bank or text input, and a full-width green `CHECK` button at the bottom.
+- **Pressure & Gamification (e.g., streaks and notifications):** Extremely high gamification pressure—featuring daily **Streaks** (with Streak Freezes), **XP**, **Weekly Leagues** (Bronze through Diamond leaderboards), **Hearts** (mistake penalties on the free tier), **Timed Challenges**, and escalating **push notifications** / guilt-trip reminders from Duo the Owl designed around loss aversion.
+- **Icons & Visuals:** Cartoon cast of recurring characters (Duo, Lily, Zari, Eddy, etc.) with celebratory animations, bold primary/neon color-coded feedback banners (bright green for correct, red for errors), vector badges, treasure chests, and standard digital UI icons (speakers, turtles for slow playback, microphones).
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** Very heavy reliance on **written text and L1-to-L2 translation** from the very first lesson. Almost every exercise asks learners to read target-language text, translate sentences back and forth into their native language (e.g., English), or assemble written word tiles. Optional romanization (e.g., Pinyin, Romaji) and dedicated "Characters/Alphabet" tabs are used for non-Latin scripts.
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Reading and translating first—listening and speaking exercises are mixed into the lesson path alongside translation drills, and users can often rely on **written word-bank clues or process of elimination** rather than pure auditory parsing.
+- **Sound Breakdown:** Minimal acoustic breakdown. Lessons offer normal-speed and slowed-down ("turtle") whole-sentence TTS/recorded playback, plus basic speaking exercises (matching whole-phrase speech recognition) and separate script-focused character/sound tabs in select major courses (e.g., Spanish, French, Japanese, Korean, Mandarin), but there is no sub-word phoneme isolation, stripped pitch/humming extraction, or granular acoustic comparison.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Gamified translation-and-pattern-matching drills arranged along a linear spaced-repetition path, combining multiple-choice recognition, word-bank sentence construction, fill-in-the-blank, audio dictation, short illustrated stories (in major courses), and optional AI roleplay/explanations behind the higher-priced **Duolingo Max** tier.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** Very strong habit retention—millions of users maintain multi-year daily streaks and report retaining basic vocabulary, reading familiarity, and simple sentence patterns. However, reviewers on Reddit (`r/languagelearning`, `r/duolingo`) and independent language educators frequently note a "false sense of progress": learners become skilled at solving Duolingo's written translation puzzles and word-bank heuristics without developing real-time listening comprehension or spontaneous speaking fluency, and complain that the rigid linear Path limits targeted review.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Broad commercial catalog (40+ courses) that notably includes endangered and constructed languages like **Navajo, Hawaiian, Scottish Gaelic, Irish, Welsh, High Valyrian, and Klingon**. However, courses depend entirely on **written orthography**, bilingual translation trees, and (in smaller/endangered courses) **synthetic text-to-speech or limited volunteer-built audio**, leaving courses like Navajo notoriously short (~a dozen units) and unable to support purely unwritten oral languages without creating a writing system first.
 
 ### Ground Level Languages Comparison
 - **What We Do Better:**
+  - **Zero Text & No Translation Trap:** Duolingo anchors learners in L1/L2 written translation and word-bank puzzles from Lesson 1, triggering native reading habits—whereas Ground Level Languages removes all text, scripts, and translations so adults train raw auditory perception first.
+  - **True Ear-First Acoustic Breakdown:** Rather than relying on whole-phrase synthetic TTS and visual word-tile elimination, Ground Level Languages isolates consonants, vowels, syllables, and stripped humming melodies (`MMS_FA` + `TorchCREPE`) paired with calm 2-choice auditory discrimination.
+  - **Calm Botanical Focus Over Streak/Heart Anxiety:** Eliminates Duolingo's mistake-punishing Hearts, competitive leagues, and guilt-tripping push notifications in favor of low-stress, non-punitive visual feedback.
+  - **True Path for Unwritten Languages:** Requires only native speech recordings and concrete visuals rather than orthography, bilingual sentence trees, or large commercial TTS corpora.
 - **What Needs Improvement:**
-- **Additional Comments:**
+  - **Habit-Forming Onboarding & Polish:** Duolingo's frictionless "play first, account later" onboarding, responsive micro-interactions, and adaptive spaced-repetition practice loop keep learners coming back daily, whereas our prototype still runs single-session modules without cross-session scheduling or onboarding polish.
+  - **Multi-Year Curriculum Scale:** Duolingo's flagship courses span thousands of structured lessons from beginner to B2 reading/grammar, whereas our prototype currently covers one Level 0 story and 5 primer words.
+- **Additional Comments:** Duolingo is the dominant benchmark for mass-market retention and gamification, making it Ground Level Languages' sharpest pedagogical contrast: Duolingo optimizes for daily app engagement through reading, translation, and streak pressure, whereas Ground Level Languages optimizes for real-time ear training and zero-literacy sound acquisition.
+
+### Sources
+- [Duolingo Official Website](https://www.duolingo.com/) & [Duolingo on the App Store](https://apps.apple.com/us/app/duolingo-language-lessons/id570060128)
+- Onboarding & Gamification: [Appcues Duolingo Onboarding Teardown](https://www.appcues.com/blog/duolingos-user-onboarding), [StriveCloud Gamification Analysis](https://www.strivecloud.io/)
+- Reviews & Limitations: [HearSay Learn](https://hearsaylearn.com/), community discussions on `r/duolingo` and `r/languagelearning` (Navajo/endangered course depth, Path retention, and word-bank reliance)
 
 ---
 
