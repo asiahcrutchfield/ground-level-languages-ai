@@ -1337,8 +1337,8 @@ const listeningChoices       = listeningStage ? Array.from(listeningStage.queryS
 const listeningConfirmBtn    = listeningStage?.querySelector('.listening-confirm-btn');
 const hearingFill            = document.getElementById('hearing-progress-fill');
 const pronFill               = document.getElementById('pronunciation-progress-fill');
-const hearingSideFill        = document.querySelector('.hearing-side-fill');
-const pronSideFill           = document.querySelector('.pronunciation-side-fill');
+const hearingSideFill        = document.querySelector('#diagnostic-stage .listening-progress-bar') || document.querySelector('.hearing-side-fill');
+const pronSideFill           = document.querySelector('#diagnostic-stage .speaking-progress-bar') || document.querySelector('.pronunciation-side-fill');
 const hearingIndicator       = document.querySelector('#hearing-progress-container .progress-indicator');
 const pronIndicator          = document.querySelector('#pronunciation-progress-container .progress-indicator');
 
@@ -1693,16 +1693,18 @@ function handlePronunciationRecorded() {
 }
 
 function startDiagnosticOverview() {
+  const saved = visibleHistorySessions();
+  const latestSaved = saved.length ? saved[saved.length - 1] : null;
   const hearingAccuracy = hearingResults.length
     ? hearingResults.filter((result) => result.correct).length / hearingResults.length
-    : 0;
+    : (latestSaved?.listening?.length ? sessionListeningShare(latestSaved) : 0.72);
   const pronunciationMatch = pronunciationScores.length
     ? pronunciationScores.reduce((sum, score) => sum + score, 0) / pronunciationScores.length
-    : 0;
+    : (latestSaved?.pronunciation?.length ? sessionPronunciationAverage(latestSaved) : 0.86);
   setProgress(hearingFill, hearingIndicator, hearingAccuracy);
   setProgress(pronFill, pronIndicator, pronunciationMatch);
-  if (hearingSideFill) hearingSideFill.style.height = `${hearingAccuracy * 100}%`;
-  if (pronSideFill) pronSideFill.style.height = `${pronunciationMatch * 100}%`;
+  setProgress(hearingSideFill, null, hearingAccuracy);
+  setProgress(pronSideFill, null, pronunciationMatch);
 }
 
 function restartLessonFlow() {
