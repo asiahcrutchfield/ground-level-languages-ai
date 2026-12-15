@@ -109,37 +109,49 @@
 ## Drops (language learning app)
 
 ### Link(s)
-
+- Official Website: [Drops (languagedrops.com)](https://languagedrops.com/)
+- App Store Listing: [Drops: Language Learning Games](https://apps.apple.com/us/app/drops-language-learning-games/id939540371)
 
 ### Marketing
-- **Main Promise/Hook:**
-- **Target Audience:** 
-- **Onboarding:**
-- **Marketing Methods:**
+- **Main Promise/Hook:** Build vocabulary in a new language effortlessly in just **5 minutes a day** through fast-paced, visually engaging mini-games—eliminating boring memorization and grammar drills.
+- **Target Audience:** Busy, casual adult learners, travelers, and visual thinkers who want quick daily vocabulary building ("survival" words and phrases) or an approachable introduction to a new script rather than full conversational fluency.
+- **Onboarding:** Users choose their native/interface language and one of 45–50+ target languages, select their current proficiency level (e.g., beginner/intermediate) and topic interests, and jump almost immediately into a 5-minute interactive swipe-and-match demo session before being prompted to enable daily reminders and consider a Premium subscription (which removes the 5-minute timer).
+- **Marketing Methods:** App Store optimization (frequently featured by Apple/Google for UI design), Kahoot! ecosystem cross-promotion (after being acquired by Kahoot! in 2020), social/performance ads highlighting minimalist illustrations and the 5-minute habit hook, and seasonal lifetime/annual subscription promotions.
 
 ### Design
-- **Screen Layout:**
-- **Pressure & Gamification (e.g., streaks and notifications):**
-- **Icons & Visuals:**
+- **Screen Layout:** Mobile-first, full-screen pastel-gradient card interface organized around curated topic clusters (e.g., Food, Travel, Nature) and a bottom navigation bar (Learn, Topics, Dojo/Review, Scripts/Profile). Each exercise presents a single large minimalist illustration paired with a target-language word and quick touch interactions (swiping, matching, dragging letter tiles/syllables, or tapping true/false).
+- **Pressure & Gamification (e.g., streaks and notifications):** High visual momentum and time-scarcity mechanics. Free users face a strict **5-minute countdown timer** (locked for 10 hours once expired unless upgraded to Premium), paired with daily streaks, word-count milestones, combo/streak sound effects, and reminder push notifications to enforce a daily habit.
+- **Icons & Visuals:** Signature flat, custom minimalist vector illustrations for nearly every vocabulary item, combined with clean sans-serif typography, smooth swipe physics, and occasional UI tooltips/onboarding prompts.
 
 ### Text & Translation Reliance
-- **Text & Translations:**
+- **Text & Translations:** Partially reduces L1 translation by pairing target words directly with custom illustrations instead of constant English word-for-word flashcards (though L1 hints/translations appear briefly on first exposure or on tap). However, **written target-language text, spelling, and optional romanization** (e.g., Pinyin, Romaji) are shown from the very first screen, and dedicated "Scripts" modules explicitly train reading and character tracing early on.
 
 ### Ear Training
-- **Listening First or Speaking First:**
-- **Sound Breakdown:**
+- **Listening First or Speaking First:** Passive listening alongside reading—every word plays crisp studio-recorded native audio while the user reads and matches the illustration, and there is **no microphone input, speech recognition, or speaking practice** in the core loop.
+- **Sound Breakdown:** Very limited acoustic breakdown. While some letter-tile or syllable-drag mini-games split written words into spelling chunks or syllables, there is no phonetic isolation of consonants/vowels, no humming or pitch-contour extraction, and no audio feedback comparing the user's pronunciation against native speech.
 
 ### Teaching Approach
-- **Teaching Methodology:**
-- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):**
+- **Teaching Methodology:** Dual-coding visual association combined with micro-learning (5-minute "flow" sessions), rapid-fire tactile mini-games (swipe, match, word-builder, crossword-style grids), and an automated spaced-repetition review queue ("Dojo") that resurfaces missed vocabulary. Explicitly omits grammar rules and full conversational syntax.
+- **Content Retention (how well does the teaching methodology allow a user to retain what's learned? User reviews recommended):** Strong short-term recognition and habit adherence for isolated nouns and basic scripts—App Store and blog reviewers consistently praise how effortless and addictive the 5-minute visual sessions feel for learning concrete words and alphabets (e.g., Hangul or Kana). However, long-term reviewers frequently note that because words are learned in isolation without sentences, grammar context, or speaking output, learners struggle to recall or use those words spontaneously in real conversations, and often criticize the 5-minute free limit and subscription cost for what is essentially a stylized flashcard app.
 
 ### Scalability
-- **Unwritten & Low-Resource Languages:**
+- **Unwritten & Low-Resource Languages:** Notably broader than most commercial apps—Drops supports **45–50+ languages**, including lesser-taught, regional, and endangered/revitalization languages such as **Ainu, Māori, Hawaiian, Samoan, Basque, and Catalan**, alongside ASL. However, scaling each language still requires manual curation of ~2,000+ topic words, custom vector illustrations, standardized written orthography/romanization, and studio voice-actor recordings.
 
 ### Ground Level Languages Comparison
 - **What We Do Better:**
+  - **True Zero-Text & Ear-First Foundation:** Drops still displays written target words, romanization, and character spelling puzzles on Day 1—triggering L1 reading habits—whereas Ground Level Languages removes all text so learners train pure auditory perception first.
+  - **Active Sub-Word Ear Training & Speaking Feedback:** Drops offers passive word audio with zero speaking or phonetic breakdown, whereas Ground Level Languages splits words into consonants, vowels, syllables, and stripped humming melodies (`MMS_FA` + `TorchCREPE`), tests 2-choice auditory discrimination, and scores live microphone recordings.
+  - **Story Context Over Isolated Flashcards:** Drops teaches disconnected words inside topic lists (which reviewers note hurts conversational recall), whereas Ground Level Languages reinforces vocabulary immediately inside concrete animal-POV stories.
+  - **Zero Timer/Streak Anxiety:** Replaces Drops' 5-minute countdown clock and streak pressure with a calm, self-paced botanical interface.
 - **What Needs Improvement:**
-- **Additional Comments:**
+  - **Visual Polish & Tactile Micro-Interactions:** Drops sets a high bar for cohesive custom illustrations and effortless swipe/drag responsiveness; our prototype can further refine its custom concrete visuals and tactile interactions.
+  - **Spaced Repetition & Topic Breadth:** Drops includes a dedicated "Dojo" spaced-repetition review loop and 45+ languages (including Ainu and Māori), whereas our prototype currently has one Level 0 English module without cross-session SRS scheduling.
+- **Additional Comments:** Drops validates two core Ground Level Languages bets—(1) pairing concrete visuals directly with native audio works better than L1 translation lists, and (2) there is real learner demand for lesser-taught and endangered languages like Ainu—while showing the exact gap left by isolated text-based flashcards without ear training, story context, or speaking output.
+
+### Sources
+- [Drops Official Website](https://languagedrops.com/) & [Drops on the App Store](https://apps.apple.com/us/app/drops-language-learning-games/id939540371)
+- [Kahoot! Acquires Drops (Kahoot! News)](https://kahoot.com/news/)
+- Reviews: [FluentU Drops Review](https://www.fluentu.com/blog/reviews/drops-language-app-review/), [StoryLearning Drops Review](https://storylearning.com/reviews/drops-app), [Langio Drops Review](https://langio.com/), [Copycat Cafe Drops Review](https://copycatcafe.com/)
 
 ---
 
