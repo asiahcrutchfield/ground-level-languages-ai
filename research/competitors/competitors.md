@@ -9,6 +9,7 @@
 - Mandarin Companion
 - ELSA Speak
 - Pimsleur
+- Fluent Forever
 
 ---
 
