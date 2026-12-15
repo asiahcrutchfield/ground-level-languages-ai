@@ -260,57 +260,61 @@
          📝 REVIEW AREA 
          ============================================= -->
         <div id="review-stage" class="lesson-area lesson-stage">
+            <!-- temporary nav for testing purposes to click through sections-->
+            <nav class="test-nav review-testing-nav mobile-stepping-stones" aria-label="Review sections">
+                <button class="testing-nav-dot" data-target="speaking-test-review" aria-label="Speaking Assessment Review"></button>
+                <button class="testing-nav-dot" data-target="listening-test-review" aria-label="Listening Assessment Review"></button>
+            </nav>
             <!-- 🗣️ speaking test review -->
             <div id="speaking-test-review" class="assesment-area speaking-test lesson-area review-stage">
                 <div id="speaking-review-area" class="testing-wrapper review-wrapper">
-                    <div id="speaking-question-frame" class="question-frame">
+                    <button id="speaking-question-frame" class="question-frame pronunciation-card pronunciation-target" type="button" aria-label="Play target word">
                         <!-- for questions: the soundwave is on the left and the symbol is on the right -->
-                        <div id="speaking-question-review-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper review-soundwave-wrapper">
-
+                        <div id="speaking-question-review-soundwave-wrapper" class="soundwave pronunciation-soundwave question-soundwave-wrapper review-soundwave-wrapper" aria-hidden="true"></div>
+                        <div id="speaking-question-symbol-wrapper" class="symbol-frame pronunciation-symbol-frame question-symbol-wrapper symbol-wrapper" aria-hidden="true">
+                            <svg class="assessment-symbol" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#a0f04c"/><path d="M18.5 18.5a5.8 5.8 0 1 1 9.2 4.7c-2.4 1.7-3.7 2.8-3.7 5.4m0 5v.2" fill="none" stroke="#2d6a4f" stroke-width="3.4" stroke-linecap="round"/></svg>
                         </div>
-                        <div id="speaking-question-symbol-wrapper" class="question-symbol-wrapper symbol-wrapper">
-
-                        </div>
-                    </div>
+                    </button>
 
                     <div id="sound-breakdown-review-wrapper" class="breakdown-wrapper sound-breakdown-wrapper">
                         <div id="sound-category-wrapper" class="category-wrapper" role="tablist" aria-label="Breakdown category">
-                            <!-- Category buttons will be inserted here -->
-                            <button class="sound-category">
-                                <!-- insert category img -->
+                            <button class="sound-category breakdown-frame breakdown-category active" data-category="phoneme" type="button" role="tab" aria-label="Phonemes" aria-selected="true">
+                                <img class="category-img" src="images/symbols/phonemes_transparent.png" alt="">
+                            </button>
+                            <button class="sound-category breakdown-frame breakdown-category" data-category="syllable" type="button" role="tab" aria-label="Syllables" aria-selected="false">
+                                <img class="category-img" src="images/symbols/syllables_transparent.png" alt="">
+                            </button>
+                            <button class="sound-category breakdown-frame breakdown-category" data-category="tone" type="button" role="tab" aria-label="Tones" aria-selected="false">
+                                <img class="category-img" src="images/symbols/tones_transparent.png" alt="">
                             </button>
                         </div>
-                        <div id="sound-breadown-stage-wrapper" class="stage-wrapper">
-                            <div id="sound-breakdown-stage-items" class="stage-items-wrapper">
-                                <!-- Category panels will be inserted here -->
-                                <ul class="category-list" role="tabpanel" aria-labelledby="phoneme-category">
-                                    <!-- Items injected by script.js -->
-                                </ul>
+                        <div id="sound-breakdown-stage-wrapper" class="stage-wrapper">
+                            <div id="review-breakdown-stage-items" class="stage-items-wrapper">
+                                <ul id="review-phoneme-panel" class="category-list active" role="tabpanel" aria-label="Phonemes"></ul>
+                                <ul id="review-syllable-panel" class="category-list" role="tabpanel" aria-label="Syllables"></ul>
+                                <ul id="review-tone-panel" class="category-list" role="tabpanel" aria-label="Tones"></ul>
                             </div>
                             <div id="sound-breakdown-stage" class="breakdown-stage"></div>
                         </div>
                     </div>
 
-                    <div id="speaking-answer-frame" class="answer-frame">
-                        <!-- for questions: the soundwave is on the right and the symbol is on the left -->
-                        <div id="speaking-answer-symbol-wrapper" class="answer-symbol-wrapper symbol-wrapper">
-
+                    <button id="speaking-answer-frame" class="answer-frame pronunciation-card pronunciation-practice" type="button" aria-label="Play your recording">
+                        <!-- for answers: the symbol is on the left and the soundwave is on the right -->
+                        <div id="speaking-answer-symbol-wrapper" class="symbol-frame pronunciation-symbol-frame answer-symbol-wrapper symbol-wrapper" aria-hidden="true">
+                            <img class="symbol-img" src="images/symbols/speaking_transparent.png" alt="">
                         </div>
-                        <div id="speaking-answer-review-soundwave-wrapper" class="soundwave-wrapper answer-soundwave-wrapper review-soundwave-wrapper">
-
-                        </div>
-                    </div>
+                        <div id="speaking-answer-review-soundwave-wrapper" class="soundwave pronunciation-soundwave answer-soundwave-wrapper review-soundwave-wrapper" aria-hidden="true"></div>
+                    </button>
                 </div>
             </div>
             <!-- 👂 listening test review -->
-            <div id="listening-test-review" class="assesment-area lesson-area review-stage">
+            <div id="listening-test-review" class="assesment-area lesson-area review-stage" hidden>
                 <div id="listening-audio-question-review-area" class="assesment-area lesson-area">
                     <div id="listening-question-review-soundwave-wrapper" class="soundwave-wrapper question-soundwave-wrapper review-soundwave-wrapper">
-                        <div id="listening-question-review" class="audio-question">
-                            <div id="listening-question-symbol-review-wrapper" class="question-symbol-wrapper symbol-wrapper">
-                                <!-- insert symbol for the question -->
-                            </div>
-                        </div>
+                        <button id="listening-question-review" class="listening-question audio-question" type="button" aria-label="Replay listening prompt">
+                            <svg class="listening-ear-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 19a11 11 0 0 1 22 0c0 7-8 9-8 16a4 4 0 0 1-8 0" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 19a4 4 0 0 1 8 0c0 3-4 4-4 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                            <span class="listening-wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                        </button>
                     </div>
                 </div>
                 <!---->
@@ -318,24 +322,25 @@
                     <div class="correct-answer-wrapper">
                         <!-- this soundwave wrapper will be left aligned-->
                         <div class="choice-soundwave-wrapper correct-answer-soundwave-wrapper">
-                            <div class="choice-frame correct-answer-frame">
-                                <!-- insert correct answer symbol -->
-                            </div>
+                            <button id="correct-answer-frame" class="listening-choice choice-frame correct-answer-frame" type="button" aria-label="Play target sound">
+                                <span class="choice-waveform" aria-hidden="true"></span>
+                            </button>
                         </div>
+                        <div id="correct-answer-symbol-wrapper" class="answer-symbol-wrapper symbol-wrapper" aria-hidden="true"></div>
                     </div>
                     <div class="user-answer-wrapper">
                         <!-- this soundwave wrapper will be right aligned-->
+                        <div id="user-answer-symbol-wrapper" class="answer-symbol-wrapper symbol-wrapper" aria-hidden="true"></div>
                         <div class="choice-soundwave-wrapper user-answer-soundwave-wrapper">
-                            <div class="choice-frame user-answer-frame">
-                                <!-- insert user answer symbol -->
-                            </div>
+                            <button id="user-answer-frame" class="listening-choice choice-frame user-answer-frame" type="button" aria-label="Play selected sound">
+                                <span class="choice-waveform" aria-hidden="true"></span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <ol id="review-count-wrapper" class="count-wrapper" aria-label="Review count">
-                <!-- review count items will be inserted here -->
-            </ol>
+            <ol id="review-count-wrapper" class="count-wrapper" aria-label="Review count"></ol>
         </div><!-- /#review-stage -->
 
         <!-- =============================================

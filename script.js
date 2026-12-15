@@ -485,7 +485,7 @@ function bindThreeSlotCarousel(listEl, { onStep, onActivate: onAct, onPlay }) {
 const pictureCarousel = document.getElementById('picture-carousel');
 const vocabPrimerPic  = document.getElementById('vocab-primer-pic');
 const vocabPrimerPlayBtn = document.getElementById('vocab-primer-play-btn');
-const catBtns         = Array.from(document.querySelectorAll('.breakdown-category'));
+const catBtns         = Array.from(document.querySelectorAll('#sound-breakdown-wrapper .breakdown-category'));
 const phonemePanel    = document.getElementById('phoneme-panel');
 const syllablePanel   = document.getElementById('syllable-panel');
 const tonePanel       = document.getElementById('tone-panel');
@@ -504,14 +504,11 @@ function vowelSVG() {
   </svg>`;
 }
 
-function renderBreakdown() {
-  if (!VOCAB || VOCAB.length === 0) return;
-  const word = VOCAB[activeIndex];
+function renderBreakdownInto(word, { phonemeEl, syllableEl, toneEl }) {
   if (!word) return;
-  setImgWithFallback(vocabPrimerPic, word.visual_url, word.id);
 
-  if (phonemePanel) {
-    phonemePanel.innerHTML = '';
+  if (phonemeEl) {
+    phonemeEl.innerHTML = '';
     word.phonemes.forEach((ph) => {
       const li = document.createElement('li');
       li.className = `category-item phoneme-item ${ph.kind}`;
@@ -520,12 +517,12 @@ function renderBreakdown() {
       li.setAttribute('aria-label', ph.kind);
       li.dataset.audioUrl = ph.audio_url || '';
       li.innerHTML = ph.kind === 'consonant' ? consonantSVG() : vowelSVG();
-      phonemePanel.appendChild(li);
+      phonemeEl.appendChild(li);
     });
   }
 
-  if (syllablePanel) {
-    syllablePanel.innerHTML = '';
+  if (syllableEl) {
+    syllableEl.innerHTML = '';
     word.syllables.forEach((syl) => {
       const li = document.createElement('li');
       li.className = 'category-item syllable-item';
@@ -534,12 +531,12 @@ function renderBreakdown() {
       li.setAttribute('aria-label', 'Syllable');
       li.dataset.audioUrl = syl.audio_url || '';
       li.style.width = `${syl.width_px}px`;
-      syllablePanel.appendChild(li);
+      syllableEl.appendChild(li);
     });
   }
 
-  if (tonePanel) {
-    tonePanel.innerHTML = '';
+  if (toneEl) {
+    toneEl.innerHTML = '';
     word.tones.forEach((tone) => {
       const li = document.createElement('li');
       li.className = `category-item tone-item ${tone.style || 'ring'}`;
@@ -547,9 +544,17 @@ function renderBreakdown() {
       li.setAttribute('tabindex', '0');
       li.setAttribute('aria-label', 'Tone');
       li.dataset.audioUrl = tone.audio_url || '';
-      tonePanel.appendChild(li);
+      toneEl.appendChild(li);
     });
   }
+}
+
+function renderBreakdown() {
+  if (!VOCAB || VOCAB.length === 0) return;
+  const word = VOCAB[activeIndex];
+  if (!word) return;
+  setImgWithFallback(vocabPrimerPic, word.visual_url, word.id);
+  renderBreakdownInto(word, { phonemeEl: phonemePanel, syllableEl: syllablePanel, toneEl: tonePanel });
 }
 
 function setActiveCategory(cat) {
@@ -575,11 +580,11 @@ function rotateVocab(newIndex) {
   playAudio(VOCAB[activeIndex].full_audio_url);
 }
 
-function attachShapeListeners(panel) {
+function attachShapeListeners(panel, { markExplored = true } = {}) {
   if (!panel) return;
   const triggerShape = (item) => {
     if (!item || !item.dataset.audioUrl) return;
-    markWordExplored(VOCAB[activeIndex].id);
+    if (markExplored && VOCAB[activeIndex]?.id) markWordExplored(VOCAB[activeIndex].id);
     playAudio(item.dataset.audioUrl);
     item.classList.remove('popping');
     void item.offsetWidth;
@@ -602,11 +607,28 @@ const pronPractice            = document.getElementById('pronunciation-practice'
 const pronPracticeSoundwave   = document.getElementById('pronunciation-practice-soundwave');
 const recordBtn               = document.getElementById('pronunciation-record-btn');
 
-const userReviewSoundwave     = document.getElementById('user-review-soundwave');
-const userReviewIcon          = document.getElementById('user-review-icon-container');
-const targetReviewSoundwave   = document.getElementById('target-review-soundwave');
-const targetReviewIcon        = document.getElementById('target-review-icon-container');
+const userReviewSoundwave     = document.getElementById('speaking-answer-review-soundwave-wrapper');
+const targetReviewSoundwave   = document.getElementById('speaking-question-review-soundwave-wrapper');
+const speakingQuestionFrame   = document.getElementById('speaking-question-frame');
+const speakingAnswerFrame     = document.getElementById('speaking-answer-frame');
+const reviewBreakdownWrapper  = document.getElementById('sound-breakdown-review-wrapper');
+const reviewCatBtns           = reviewBreakdownWrapper ? Array.from(reviewBreakdownWrapper.querySelectorAll('.breakdown-category')) : [];
+const reviewPhonemePanel      = document.getElementById('review-phoneme-panel');
+const reviewSyllablePanel     = document.getElementById('review-syllable-panel');
+const reviewTonePanel         = document.getElementById('review-tone-panel');
+const listeningReviewPrompt   = document.getElementById('listening-question-review');
+const correctAnswerFrame      = document.getElementById('correct-answer-frame');
+const correctAnswerSymbol     = document.getElementById('correct-answer-symbol-wrapper');
+const userAnswerFrame         = document.getElementById('user-answer-frame');
+const userAnswerSymbol        = document.getElementById('user-answer-symbol-wrapper');
+const userAnswerWrapper       = document.querySelector('#listening-answer-comparison-area .user-answer-wrapper');
+const reviewCountWrapper      = document.getElementById('review-count-wrapper');
 const resultsBadge            = document.getElementById('results-badge');
+
+let activeReviewPanelId = 'speaking-test-review';
+let reviewWordIndex = 0;
+let reviewCategory = 'phoneme';
+const listeningReviewEntries = {};
 
 let mediaRecorder   = null;
 let recordedChunks  = [];
@@ -1332,6 +1354,135 @@ function setProgress(fill, indicator, score) {
   if (indicator) indicator.style.bottom = `${percent}%`;
 }
 
+function getReviewWordIds() {
+  if (activeReviewPanelId === 'listening-test-review' && listeningRoundWords.length) {
+    return listeningRoundWords.slice(0, 3);
+  }
+  if (activeReviewPanelId === 'speaking-test-review' && pronunciationRoundWords.length) {
+    return pronunciationRoundWords.slice(0, 3);
+  }
+  return VOCAB.slice(0, 3).map((word) => word.id);
+}
+
+function getCurrentReviewWord() {
+  const ids = getReviewWordIds();
+  if (!ids.length) return VOCAB[activeIndex] || VOCAB[0] || null;
+  const safeIdx = Math.max(0, Math.min(reviewWordIndex, ids.length - 1));
+  return findLessonItem(ids[safeIdx]) || VOCAB[activeIndex] || VOCAB[0] || null;
+}
+
+function setReviewCategory(cat) {
+  reviewCategory = cat || 'phoneme';
+  reviewCatBtns.forEach((btn) => {
+    const isTarget = btn.dataset.category === reviewCategory;
+    btn.classList.toggle('active', isTarget);
+    btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+  });
+  const panelMap = { phoneme: reviewPhonemePanel, syllable: reviewSyllablePanel, tone: reviewTonePanel };
+  Object.values(panelMap).forEach((p) => p && p.classList.remove('active'));
+  if (panelMap[reviewCategory]) panelMap[reviewCategory].classList.add('active');
+}
+
+function reviewStatusSVG(kind) {
+  if (kind === 'correct') {
+    return '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#52B788"/><path d="M11.5 18.5 16 23l8.5-9.5" fill="none" stroke="#F7F4EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  if (kind === 'incorrect') {
+    return '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#C86D51"/><path d="M13 13l10 10M23 13 13 23" fill="none" stroke="#F7F4EB" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+  return '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="rgba(239,236,226,0.9)" stroke="#D3CEB6" stroke-width="2"/><circle cx="18" cy="18" r="4" fill="#2A85A8"/></svg>';
+}
+
+function renderReviewCount(wordIds) {
+  if (!reviewCountWrapper) return;
+  reviewCountWrapper.innerHTML = '';
+  const total = Math.max(1, wordIds.length);
+  if (reviewWordIndex >= total) reviewWordIndex = 0;
+
+  wordIds.forEach((wordId, idx) => {
+    const li = document.createElement('li');
+    li.className = 'review-count-item';
+    li.classList.toggle('active', idx === reviewWordIndex);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'review-count-bar';
+    btn.setAttribute('aria-label', `Review item ${idx + 1}: ${wordId}`);
+    btn.setAttribute('aria-pressed', idx === reviewWordIndex ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      reviewWordIndex = idx;
+      renderReviewStage();
+    });
+    li.appendChild(btn);
+    reviewCountWrapper.appendChild(li);
+  });
+}
+
+function getListeningReviewUrls(word) {
+  if (!word) return { targetUrl: '', userUrl: '', status: 'pending' };
+  const entry = listeningReviewEntries[word.id];
+  const targetUrl = getTargetAudio(word);
+  if (entry) {
+    return {
+      targetUrl: entry.targetAudioUrl || targetUrl,
+      userUrl: entry.chosenAudioUrl || targetUrl,
+      status: entry.correct ? 'correct' : 'incorrect'
+    };
+  }
+  const distractor = getListeningAssessment(word.id)?.choices?.find((choice) => choice.kind === 'distractor');
+  const fallbackFoil = distractor?.audio_url || getTargetAudio(VOCAB[(VOCAB.indexOf(word) + 1) % VOCAB.length]);
+  return { targetUrl, userUrl: fallbackFoil, status: 'pending' };
+}
+
+function renderReviewStage() {
+  const wordIds = getReviewWordIds();
+  renderReviewCount(wordIds);
+  const word = getCurrentReviewWord();
+  if (!word) return;
+
+  renderBreakdownInto(word, {
+    phonemeEl: reviewPhonemePanel,
+    syllableEl: reviewSyllablePanel,
+    toneEl: reviewTonePanel
+  });
+  setReviewCategory(reviewCategory);
+
+  const mockAttemptUrl = getPronunciationAssessment(word.id)?.mock_attempt_audio_url;
+  const recording = userRecordings[word.id];
+  (async () => {
+    const targetPeaks = await loadWaveformPeaks(word.full_audio_url);
+    if (getCurrentReviewWord()?.id !== word.id) return;
+    if (targetPeaks) renderWaveformBars(targetReviewSoundwave, targetPeaks, 'target-bar');
+
+    let attemptPeaks = recording?.peaks || null;
+    if (!attemptPeaks && mockAttemptUrl) {
+      attemptPeaks = await loadWaveformPeaks(mockAttemptUrl);
+      if (getCurrentReviewWord()?.id !== word.id) return;
+    }
+    renderWaveformBars(userReviewSoundwave, attemptPeaks, 'practice-bar');
+  })();
+
+  const { status } = getListeningReviewUrls(word);
+  if (correctAnswerSymbol) correctAnswerSymbol.innerHTML = reviewStatusSVG('correct');
+  if (userAnswerSymbol) userAnswerSymbol.innerHTML = reviewStatusSVG(status);
+  if (userAnswerWrapper) {
+    userAnswerWrapper.classList.toggle('is-correct', status === 'correct');
+    userAnswerWrapper.classList.toggle('is-incorrect', status === 'incorrect');
+    userAnswerWrapper.classList.toggle('is-pending', status === 'pending');
+  }
+}
+
+function setActiveReviewPanel(panelId) {
+  activeReviewPanelId = panelId === 'listening-test-review' ? 'listening-test-review' : 'speaking-test-review';
+  ['speaking-test-review', 'listening-test-review'].forEach((id) => {
+    const panel = document.getElementById(id);
+    if (panel) panel.hidden = id !== activeReviewPanelId;
+  });
+  reviewWordIndex = 0;
+  renderReviewStage();
+  updateStageDots();
+}
+
 function updateStageDots() {
   // On the results page, keep showing the lesson step the learner came from.
   const currentStageId = STAGE_IDS[currentStageIdx] === 'results-history'
@@ -1341,9 +1492,13 @@ function updateStageDots() {
   stageNavDots.forEach((dot) => {
     const targetId = dot.dataset.target;
     const targetIdx = STAGE_IDS.indexOf(targetId);
-    dot.classList.toggle('active', targetId === currentStageId);
-    dot.classList.toggle('completed', targetIdx >= 0 && targetIdx < effectiveIdx);
-    dot.setAttribute('aria-current', targetId === currentStageId ? 'step' : 'false');
+    const isReviewChoice = ['speaking-test-review', 'listening-test-review'].includes(targetId);
+    const active = isReviewChoice
+      ? currentStageId === 'review-stage' && activeReviewPanelId === targetId
+      : targetId === currentStageId;
+    dot.classList.toggle('active', active);
+    dot.classList.toggle('completed', !isReviewChoice && targetIdx >= 0 && targetIdx < effectiveIdx);
+    dot.setAttribute('aria-current', active ? 'step' : 'false');
   });
 }
 
@@ -1362,6 +1517,15 @@ function lockNextButton(btn) {
 }
 
 function goToStage(stageId) {
+  if (['speaking-test-review', 'listening-test-review'].includes(stageId)) {
+    activeReviewPanelId = stageId;
+    if (STAGE_IDS[currentStageIdx] !== 'review-stage') {
+      goToStage('review-stage');
+    } else {
+      setActiveReviewPanel(stageId);
+    }
+    return;
+  }
   const nextIndex = STAGE_IDS.indexOf(stageId);
   if (nextIndex < 0) return;
   stopStoryNarration();
@@ -1379,7 +1543,6 @@ function goToStage(stageId) {
 
   if (stageId === 'review-stage') reviewNextBtn?.classList.add('unlocked');
   if (stageId === 'diagnostic-stage') diagnosticRestartBtn?.classList.add('unlocked');
-  updateStageDots();
 
   if (stageId === 'story-preview-stage') renderStoryPreview();
   if (stageId === 'story-lesson-stage') showStoryScene(storyIndex);
@@ -1390,7 +1553,11 @@ function goToStage(stageId) {
     startDiagnosticOverview();
     finishResultSession();
   }
-  if (stageId === 'review-stage') updateActiveWordPronunciation();
+  if (stageId === 'review-stage') {
+    setActiveReviewPanel(activeReviewPanelId);
+  } else {
+    updateStageDots();
+  }
   if (stageId === 'results-history') renderResultsHistory();
 }
 
@@ -1406,6 +1573,7 @@ function startListeningRound() {
   listeningRoundIndex = 0;
   listeningTrialsCompleted = 0;
   hearingResults.length = 0;
+  Object.keys(listeningReviewEntries).forEach((key) => delete listeningReviewEntries[key]);
   hearingPromptStartedAt = 0;
   listeningChoiceLocked = true;
   listeningStage?.classList.remove('round-complete');
@@ -1453,6 +1621,15 @@ function completeListeningTrial(choice, side) {
   choice.classList.add(correct ? 'correct' : 'incorrect', 'selected');
   const latency = performance.now() - hearingPromptStartedAt;
   hearingResults.push({ correct, latency });
+  const targetOffer = listeningOffer.find((item) => item.isTarget);
+  if (listeningOfferWordId) {
+    listeningReviewEntries[listeningOfferWordId] = {
+      wordId: listeningOfferWordId,
+      correct,
+      chosenAudioUrl: selected.audioUrl,
+      targetAudioUrl: targetOffer?.audioUrl || getTargetAudio(findLessonItem(listeningOfferWordId))
+    };
+  }
   logListeningTrial({
     wordId: listeningOfferWordId,
     chosenSide: side,
@@ -1539,9 +1716,13 @@ function restartLessonFlow() {
   exploredWords.clear();
   closeResultSession();
   hearingResults.length = 0;
+  Object.keys(listeningReviewEntries).forEach((key) => delete listeningReviewEntries[key]);
   pronunciationScores.length = 0;
   listeningTrialsCompleted = 0;
   pronunciationTrialsCompleted = 0;
+  reviewWordIndex = 0;
+  activeReviewPanelId = 'speaking-test-review';
+  setReviewCategory('phoneme');
   activeIndex = 0;
   previewIndex = 0;
   storyIndex = 0;
@@ -1684,27 +1865,28 @@ function setupStoryEvents() {
 }
 
 function setupPronunciationAndReviewEvents() {
-  function playTargetAudioEvent(e) {
+  function playTargetAudioEvent(e, word = VOCAB[activeIndex]) {
     if (e) e.stopPropagation();
-    const currentWord = VOCAB[activeIndex];
-    playAudio(getTargetAudio(currentWord));
+    playAudio(getTargetAudio(word));
   }
 
-  function playUserAudioEvent(e, section) {
+  function playUserAudioEvent(e, section, word = VOCAB[activeIndex]) {
     if (e) e.stopPropagation();
-    const currentWord = VOCAB[activeIndex];
-    const rec = userRecordings[currentWord.id];
+    if (!word) return;
+    const rec = userRecordings[word.id];
+    const waveEl = section === 'review' ? userReviewSoundwave : pronPracticeSoundwave;
+    const targetWaveEl = section === 'review' ? targetReviewSoundwave : pronTargetSoundwave;
     if (rec && rec.audioUrl) {
       playAudio(rec.audioUrl);
-      pulseWaveform(section === 'review' ? userReviewSoundwave : pronPracticeSoundwave);
+      pulseWaveform(waveEl);
     } else {
-      const mockAttempt = getPronunciationAssessment(currentWord.id)?.mock_attempt_audio_url;
+      const mockAttempt = getPronunciationAssessment(word.id)?.mock_attempt_audio_url;
       if (mockAttempt) {
         playAudio(mockAttempt);
-        pulseWaveform(section === 'review' ? userReviewSoundwave : pronPracticeSoundwave);
+        pulseWaveform(waveEl);
       } else {
-        playTargetAudioEvent();
-        pulseWaveform(section === 'review' ? targetReviewSoundwave : pronTargetSoundwave);
+        playTargetAudioEvent(null, word);
+        pulseWaveform(targetWaveEl);
       }
     }
   }
@@ -1715,15 +1897,10 @@ function setupPronunciationAndReviewEvents() {
       pulseWaveform(pronTargetSoundwave);
     });
   }
-  if (targetReviewIcon) {
-    onActivate(targetReviewIcon, (e) => {
-      playTargetAudioEvent(e);
-      pulseWaveform(targetReviewSoundwave);
-    });
-  }
-  if (targetReviewSoundwave) {
-    onActivate(targetReviewSoundwave, (e) => {
-      playTargetAudioEvent(e);
+  if (speakingQuestionFrame) {
+    onActivate(speakingQuestionFrame, (e) => {
+      const word = getCurrentReviewWord();
+      playTargetAudioEvent(e, word);
       pulseWaveform(targetReviewSoundwave);
     });
   }
@@ -1731,11 +1908,47 @@ function setupPronunciationAndReviewEvents() {
   if (pronPractice) {
     onActivate(pronPractice, (e) => playUserAudioEvent(e, 'pronunciation'));
   }
-  if (userReviewIcon) {
-    onActivate(userReviewIcon, (e) => playUserAudioEvent(e, 'review'));
+  if (speakingAnswerFrame) {
+    onActivate(speakingAnswerFrame, (e) => {
+      playUserAudioEvent(e, 'review', getCurrentReviewWord());
+    });
   }
-  if (userReviewSoundwave) {
-    onActivate(userReviewSoundwave, (e) => playUserAudioEvent(e, 'review'));
+
+  reviewCatBtns.forEach((btn) => {
+    onActivate(btn, () => setReviewCategory(btn.dataset.category));
+  });
+  attachShapeListeners(reviewPhonemePanel, { markExplored: false });
+  attachShapeListeners(reviewSyllablePanel, { markExplored: false });
+  attachShapeListeners(reviewTonePanel, { markExplored: false });
+
+  if (listeningReviewPrompt) {
+    onActivate(listeningReviewPrompt, (e) => {
+      e.stopPropagation();
+      const word = getCurrentReviewWord();
+      if (!word) return;
+      listeningReviewPrompt.classList.add('playing');
+      playAudio(getTargetAudio(word), [440, 554], () => {
+        listeningReviewPrompt.classList.remove('playing');
+      });
+    });
+  }
+
+  if (correctAnswerFrame) {
+    onActivate(correctAnswerFrame, (e) => {
+      e.stopPropagation();
+      const { targetUrl } = getListeningReviewUrls(getCurrentReviewWord());
+      playAudio(targetUrl);
+      pulseWaveform(correctAnswerFrame);
+    });
+  }
+
+  if (userAnswerFrame) {
+    onActivate(userAnswerFrame, (e) => {
+      e.stopPropagation();
+      const { userUrl } = getListeningReviewUrls(getCurrentReviewWord());
+      playAudio(userUrl);
+      pulseWaveform(userAnswerFrame);
+    });
   }
 
   if (recordBtn) {
@@ -2262,6 +2475,7 @@ function init() {
     .then((data) => {
       ASSESSMENT_DATA = data;
       updateActiveWordPronunciation();
+      renderReviewStage();
     })
     .catch((err) => console.warn('assessment_data.json unavailable; using lesson audio fallback:', err));
 
@@ -2276,6 +2490,7 @@ function init() {
         renderThreeSlotCarousel(pictureCarousel, VOCAB, activeIndex, { loop: true });
         renderBreakdown();
         updateActiveWordPronunciation();
+        renderReviewStage();
       }
     })
     .catch((err) => console.warn('lesson_data.json load error (running on fallback):', err));
