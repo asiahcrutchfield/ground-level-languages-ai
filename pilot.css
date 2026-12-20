@@ -1,0 +1,83 @@
+/* Pilot study page. Same colours as style.css; kept separate so the main app is untouched. */
+:root {
+  --alabaster: #F7F4EB;
+  --card-bg: #FFFDF7;
+  --border: #D3CEB6;
+  --forest: #2D6A4F;
+  --teal: #2A85A8;
+  --terracotta: #C86D51;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--alabaster);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  color: var(--forest);
+}
+
+main { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 32px 16px; }
+
+.screen { display: none; flex-direction: column; align-items: center; gap: 28px; width: 100%; max-width: 460px; }
+.screen.active { display: flex; }
+
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 8px; background: var(--border); }
+.progress-fill { height: 100%; width: 0; background: var(--forest); transition: width 0.3s; }
+
+.row { display: flex; gap: 24px; justify-content: center; width: 100%; }
+
+.seed { width: min(200px, 50vw); }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.35; }
+button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+.round-btn {
+  width: 72px; height: 72px; border: 0; border-radius: 50%;
+  background: var(--forest); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.round-btn.secondary { background: var(--card-bg); color: var(--forest); border: 2px solid var(--border); }
+.round-btn svg { width: 32px; height: 32px; }
+
+.card {
+  width: min(300px, 80vw); aspect-ratio: 1;
+  background: var(--card-bg); border: 2px solid var(--border); border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.picture { font-size: min(180px, 48vw); line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+
+/* Text-Control condition only: the written word. Empty in Zero-Text. */
+.word-text { min-height: 48px; font-size: 40px; font-weight: 700; }
+
+.ready-drawing { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
+.ready-ear { font-size: 96px; line-height: 1; }
+.ready-frame { width: 96px; height: 96px; border: 3px dashed var(--border); border-radius: 18px; }
+
+.ear-btn {
+  width: 140px; height: 140px; border-radius: 50%;
+  border: 3px solid var(--teal); background: var(--card-bg);
+  font-size: 64px; line-height: 1;
+}
+.ear-btn.playing { box-shadow: 0 0 0 10px rgba(42, 133, 168, 0.2); }
+.ear-btn.audio-error, .round-btn.audio-error { border: 3px solid var(--terracotta); }
+
+.choice {
+  flex: 1; max-width: 200px; aspect-ratio: 1;
+  background: var(--card-bg); border: 3px solid var(--border); border-radius: 24px;
+  font-size: min(100px, 24vw); line-height: 1;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
+.choice:disabled { opacity: 0.5; }
+/* Neutral highlight only: the test never shows right or wrong. */
+.choice.picked, .choice.picked:disabled { opacity: 1; border-color: var(--teal); background: #E6F1F5; }
+
+.done-mark {
+  width: 160px; height: 160px; border-radius: 50%;
+  background: var(--forest); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.done-mark svg { width: 90px; height: 90px; }
+
+.warn { font-size: 14px; color: var(--terracotta); text-align: center; }

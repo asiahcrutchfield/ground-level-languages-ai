@@ -549,11 +549,27 @@ function renderBreakdownInto(word, { phonemeEl, syllableEl, toneEl }) {
   }
 }
 
+// Text-Control condition only: shows the written word / story sentence
+// under a picture. In the default zero-text condition nothing is created,
+// so no written word ever reaches the page.
+function setTextControlLabel(id, anchor, text) {
+  if (!TEXT_CONTROL || !anchor || !anchor.parentNode) return;
+  let label = document.getElementById(id);
+  if (!label) {
+    label = document.createElement('div');
+    label.id = id;
+    label.className = 'text-control-label';
+    anchor.insertAdjacentElement('afterend', label);
+  }
+  label.textContent = text || '';
+}
+
 function renderBreakdown() {
   if (!VOCAB || VOCAB.length === 0) return;
   const word = VOCAB[activeIndex];
   if (!word) return;
   setImgWithFallback(vocabPrimerPic, word.visual_url, word.id);
+  setTextControlLabel('vocab-text-label', document.getElementById('vocab-card-frame'), word.text || word.id);
   renderBreakdownInto(word, { phonemeEl: phonemePanel, syllableEl: syllablePanel, toneEl: tonePanel });
 }
 
@@ -1311,6 +1327,8 @@ function showStoryScene(sceneIdx, narrate = true) {
   // Update lower pond reflection carousel
   renderThreeSlotCarousel(pondCarousel, STORY.scenes, storyIndex, { loop: false, isStoryScene: true });
   renderSentenceTrack();
+  setTextControlLabel('story-text-label', document.getElementById('story-card-frame'),
+    (scene?.sentences || []).map((s) => s.text).filter(Boolean).join(' '));
 
   // Update step navigation buttons for linear scene stepping
   if (storyScenePrevBtn) {
@@ -1569,7 +1587,7 @@ function markWordExplored(wordId) {
 
 function startListeningRound() {
   const primed = Array.from(exploredWords);
-  listeningRoundWords = (primed.length >= 3 ? primed : VOCAB.map((word) => word.id)).slice(0, 3);
+  listeningRoundWords = (primed.length >= LISTENING_TRIALS ? primed : VOCAB.map((word) => word.id)).slice(0, LISTENING_TRIALS);
   listeningRoundIndex = 0;
   listeningTrialsCompleted = 0;
   hearingResults.length = 0;
@@ -1645,7 +1663,7 @@ function completeListeningTrial(choice, side) {
   setProgress(hearingFill, hearingIndicator, accuracy);
   if (hearingSideFill) hearingSideFill.style.height = `${accuracy * 100}%`;
 
-  if (listeningTrialsCompleted >= 3) {
+  if (listeningTrialsCompleted >= LISTENING_TRIALS) {
     listeningStage?.classList.add('round-complete');
     window.setTimeout(() => goToStage('speaking-test'), 700);
     return;
@@ -2041,12 +2059,22 @@ function setupStageNavigation() {
    ============================================================ */
 const RESULTS_STORAGE_KEY = 'gll_results_v1';
 const RESULTS_SCHEMA_VERSION = 1;
-// Only the zero-text version exists today. A future text-label version
-// for the comparison experiment should set this to 'text-label'.
-const STUDY_CONDITION = 'zero-text';
 const PRONUNCIATION_PASS_SCORE = 0.8; // calibrated for the phoneme scorer (section 6b)
 
 const pageParams = new URLSearchParams(window.location.search);
+// Pilot study conditions (chosen by the researcher in the link):
+//   (default)            -> 'zero-text'    the app as designed: no written words
+//   ?condition=text      -> 'text-control' same lesson, but the written word /
+//                                          story sentence is shown while learning
+// The listening and speaking assessments are identical in both conditions
+// (sound only), so any difference comes from how the words were learned.
+const STUDY_CONDITION = ['text', 'text-control', 'text-label'].includes((pageParams.get('condition') || '').toLowerCase())
+  ? 'text-control'
+  : 'zero-text';
+const TEXT_CONTROL = STUDY_CONDITION === 'text-control';
+// Number of listening questions per run. 3 by default; ?trials=5 asks about
+// every lesson word, which gives the pilot study more data per participant.
+const LISTENING_TRIALS = Math.max(1, Math.min(VOCAB.length || 5, parseInt(pageParams.get('trials'), 10) || 3));
 const PARTICIPANT_ID = (pageParams.get('participant') || '').trim().slice(0, 40) || null;
 const RESEARCH_MODE = pageParams.has('research');
 
@@ -2232,6 +2260,7 @@ function setupResearchPanel() {
   panel.setAttribute('aria-label', 'Saved results (researcher tools)');
   panel.innerHTML = `
     <output class="research-panel-count" title="Saved sessions in this browser"></output>
+    <output class="research-panel-condition" title="Study condition for this link">${STUDY_CONDITION}${PARTICIPANT_ID ? ' · ' + PARTICIPANT_ID : ''}</output>
     <button type="button" class="research-panel-btn research-download" aria-label="Download saved results as CSV" title="Download saved results (CSV)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
