@@ -3377,3 +3377,33 @@ body.guided-flow #review-stage.flow-active > #listening-test-review:not([hidden]
   opacity: 0.8;
   pointer-events: none;
 }
+
+
+/* ============================================================
+   PILOT STUDY: Text-Control condition (?condition=text)
+   The written word / story sentence is only created by JavaScript in
+   that condition. It is the one deliberate exception to the zero-text
+   rule, used only as the control group in the research comparison.
+   ============================================================ */
+.text-control-label {
+  display: block;
+  margin: 10px auto 0;
+  max-width: 90%;
+  text-align: center;
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--forest, #2d6a4f);
+}
+
+#story-text-label {
+  font-size: clamp(15px, 4vw, 20px);
+  font-weight: 600;
+}
+
+.research-panel-condition {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--forest, #2d6a4f);
+  white-space: nowrap;
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ground Level Languages · Pilot</title>
+  <link rel="stylesheet" href="pilot.css">
+</head>
+<body>
+  <!-- Guided pilot study: learn 6 Hokkien words, then hear one and pick its picture.
+       One straight path, no menus. Link: pilot.html?participant=p01[&condition=text]
+       Results are saved in this browser; download them from index.html?research -->
+  <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+
+  <main>
+    <section id="start" class="screen active" aria-label="Start">
+      <img class="seed" src="images/ui/start/seed_packet_transparent.png" alt="">
+      <button type="button" id="start-btn" class="round-btn" aria-label="Start">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+      </button>
+      <div id="no-code" class="warn" hidden>No participant code, so this run will not be counted. Add ?participant=p01 to the link.</div>
+    </section>
+
+    <section id="learn" class="screen" aria-label="Learn the words">
+      <div class="card"><div id="learn-picture" class="picture" role="img"></div></div>
+      <div id="learn-text" class="word-text"></div>
+      <div class="row">
+        <button type="button" id="learn-replay" class="round-btn secondary" aria-label="Hear the word again">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" id="learn-next" class="round-btn" aria-label="Next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="ready" class="screen" aria-label="Listening test">
+      <div class="ready-drawing" aria-hidden="true">
+        <div class="ready-ear">👂</div>
+        <div class="row"><div class="ready-frame"></div><div class="ready-frame"></div></div>
+      </div>
+      <button type="button" id="ready-btn" class="round-btn" aria-label="Start the listening test">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+      </button>
+    </section>
+
+    <section id="test" class="screen" aria-label="Which picture did you hear?">
+      <button type="button" id="test-replay" class="ear-btn" aria-label="Hear the word again">👂</button>
+      <div class="row">
+        <button type="button" class="choice" data-side="0"></button>
+        <button type="button" class="choice" data-side="1"></button>
+      </div>
+    </section>
+
+    <section id="done" class="screen" aria-label="Finished">
+      <div class="done-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </section>
+  </main>
+
+  <script src="pilot.js"></script>
+</body>
+</html>
