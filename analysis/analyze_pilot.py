@@ -153,7 +153,8 @@ def compare(a, b):
     a = np.array([x for x in a if not math.isnan(x)], dtype=float)
     b = np.array([x for x in b if not math.isnan(x)], dtype=float)
     out = dict(n_a=len(a), n_b=len(b), diff=float("nan"), d=float("nan"),
-               t=float("nan"), df=float("nan"), p_perm=float("nan"))
+               t=float("nan"), df=float("nan"), p_perm=float("nan"),
+               ci_lo=float("nan"), ci_hi=float("nan"))
     if len(a) < 2 or len(b) < 2:
         return out
     diff = a.mean() - b.mean()
@@ -174,6 +175,11 @@ def compare(a, b):
         if abs(pooled_values[:len(a)].mean() - pooled_values[len(a):].mean()) >= abs(diff) - 1e-12:
             count += 1
     out["p_perm"] = (count + 1) / (N_PERM + 1)
+    # Bootstrap 95 % CI of the difference in group means.
+    rng = np.random.default_rng(4)
+    boots = (rng.choice(a, size=(N_BOOT, len(a)), replace=True).mean(axis=1)
+             - rng.choice(b, size=(N_BOOT, len(b)), replace=True).mean(axis=1))
+    out["ci_lo"], out["ci_hi"] = float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
     return out
 
 
@@ -212,13 +218,14 @@ def make_tables(table, stats, tests, args):
 
     lines += ["", "**Table 3. Zero-Text compared with Text-Control** "
               "(difference = Zero-Text − Text-Control; permutation test, two-sided)", "",
-              "| Measure | Difference | Cohen's d | Welch t (df) | p |",
-              "|---|---:|---:|---|---:|"]
+              "| Measure | Difference | 95 % CI of difference | Cohen's d | Welch t (df) | p |",
+              "|---|---:|---|---:|---|---:|"]
     for measure, label, digits in (("accuracy", "Listening Accuracy (percentage points)", 1),
                                    ("rt_mean", "Response Time (ms)", 0)):
         t = tests[measure]
         tdf = f"{fmt(t['t'], 2)} ({fmt(t['df'], 1)})" if not math.isnan(t["t"]) else "–"
-        lines.append(f"| {label} | {fmt(t['diff'], digits)} | {fmt(t['d'], 2)} | {tdf} | {fmt_p(t['p_perm'])} |")
+        lines.append(f"| {label} | {fmt(t['diff'], digits)} | {fmt(t['ci_lo'], digits)} to {fmt(t['ci_hi'], digits)} | "
+                     f"{fmt(t['d'], 2)} | {tdf} | {fmt_p(t['p_perm'])} |")
 
     lines += ["", "**Table 4. Individual results**", "",
               "| Participant | Condition | Correct / questions | Accuracy (%) | Mean RT, correct answers (ms) |",
@@ -312,7 +319,7 @@ TASKS = {
         "limitations": [
             "- Each question contrasts two near-identical words, so the task measures whether listeners "
             "linked a tone difference to a meaning; it does not measure vocabulary learning in general.",
-            "- [State whether any participant knew Hokkien, Mandarin or another tonal language.]",
+            "- {KNOWLEDGE}",
             "- Pictures were emoji. Recordings come from the Taiwan Ministry of Education dictionary "
             "(CC BY-ND 3.0 TW) and may not all be by the same speaker.",
         ],
@@ -362,7 +369,9 @@ def draft_results(table, stats, tests, args, warnings, trials_pooled):
         f"effect size (d = {fmt(ta['d'], 2)} for accuracy, d = {fmt(tr['d'], 2)} for response time) needed to plan "
         "a larger study.", "",
         "### Limitations to report", "",
-        *task["limitations"],
+        *[line.replace("{KNOWLEDGE}", args.knowledge_note or
+                       "[State whether any participant knew Hokkien, Mandarin or another tonal language.]")
+          for line in task["limitations"]],
         "- Small, non-random sample of classmates; no pre-test of listening ability.",
         f"- Response Time uses correct answers only; answers slower than {args.max_rt:.0f} ms were left out of the "
         "Response Time figures.",
@@ -371,6 +380,183 @@ def draft_results(table, stats, tests, args, warnings, trials_pooled):
     if warnings:
         lines += ["### Data notes (delete before submitting)", ""] + [f"- {w}" for w in dict.fromkeys(warnings)] + [""]
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------ paper output
+# Paper-ready files in <out>/paper/: IEEE-sized figures (PNG + vector PDF),
+# and results_paper.md (Results text, Table I, figure captions). Every number
+# is written from the data, so nothing has to be typed by hand.
+MINUS = "\u2212"
+
+
+def signed(x, digits=1):
+    return (MINUS if x < 0 else "") + f"{abs(x):.{digits}f}"
+
+
+def paper_style():
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
+        "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 7.5,
+        "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+        "pdf.fonttype": 42,
+    })
+
+
+MARKERS = {"zero-text": "o", "text-control": "s"}
+HATCH = {"zero-text": None, "text-control": "////"}
+
+
+def draw_panel(ax, table, measure, ylabel, chance=None, ymax=None):
+    """Bars = group mean, whiskers = bootstrap 95 % CI, dots = participants.
+    Hatching and marker shape differ, so the groups also read in black and white."""
+    rng = np.random.default_rng(3)
+    for i, c in enumerate(CONDITIONS):
+        vals = np.array([r[measure] for r in table if r["condition"] == c and not math.isnan(r[measure])])
+        if len(vals) == 0:
+            continue
+        s = describe(vals)
+        ax.bar(i, s["mean"], width=0.55, color=COLORS[c], alpha=0.28, edgecolor=COLORS[c],
+               linewidth=0.8, hatch=HATCH[c])
+        if len(vals) > 1:
+            ax.errorbar(i, s["mean"], yerr=[[s["mean"] - s["ci_lo"]], [s["ci_hi"] - s["mean"]]],
+                        color="black", capsize=3, linewidth=0.8, capthick=0.8, zorder=4)
+        ax.scatter(i + rng.uniform(-0.13, 0.13, len(vals)), vals, s=13, marker=MARKERS[c],
+                   color=COLORS[c], edgecolor="black", linewidth=0.5, zorder=5)
+    if chance is not None:
+        ax.axhline(chance, color="#555", linestyle="--", linewidth=0.7)
+        ax.text(1.55, chance + 1.5, "chance", ha="right", va="bottom", fontsize=7, color="#444")
+    counts = [sum(1 for r in table if r["condition"] == c) for c in CONDITIONS]
+    ax.set_xticks(range(len(CONDITIONS)))
+    ax.set_xticklabels([f"{LABELS[c]}\n(n = {k})" for c, k in zip(CONDITIONS, counts)])
+    ax.set_xlim(-0.6, 1.6)
+    ax.set_ylabel(ylabel)
+    if ymax:
+        ax.set_ylim(0, ymax)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+
+def save_figure(fig, path_no_ext):
+    fig.savefig(path_no_ext + ".png", dpi=300)
+    fig.savefig(path_no_ext + ".pdf")
+    plt.close(fig)
+
+
+def make_paper_figures(table, folder):
+    paper_style()
+    rt_top = max([r["rt_mean"] for r in table if not math.isnan(r["rt_mean"])] or [1000]) * 1.12
+    acc = dict(measure="accuracy", ylabel="Listening Accuracy (%)", chance=CHANCE, ymax=105)
+    rt = dict(measure="rt_mean", ylabel="Response Time, correct answers (ms)", ymax=rt_top)
+
+    for name, spec in (("fig_accuracy", acc), ("fig_response_time", rt)):
+        fig, ax = plt.subplots(figsize=(3.45, 2.6))
+        draw_panel(ax, table, **spec)
+        fig.tight_layout(pad=0.4)
+        save_figure(fig, os.path.join(folder, name))
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6))
+    for ax, spec, tag in zip(axes, (acc, rt), ("(a)", "(b)")):
+        draw_panel(ax, table, **spec)
+        ax.text(-0.02, 1.0, tag, transform=ax.transAxes, ha="right", va="bottom", fontsize=8)
+    fig.tight_layout(pad=0.4, w_pad=2.0)
+    save_figure(fig, os.path.join(folder, "fig_results_two_panel"))
+
+
+def contrast(test, better_is_higher, unit, digits):
+    """One sentence about a group difference (Zero-Text minus Text-Control)."""
+    diff = test["diff"]
+    if math.isnan(diff):
+        return "There were too few participants in a group to compare them."
+    zero_better = (diff > 0) == better_is_higher
+    who = "Zero-Text" if zero_better else "Text-Control"
+    reliable = test["p_perm"] < 0.05
+    stats = (f"Zero-Text {MINUS} Text-Control = {signed(diff, digits)} {unit}; d = {signed(test['d'], 2)}, "
+             f"95% CI [{signed(test['ci_lo'], digits)}, {signed(test['ci_hi'], digits)}], "
+             f"permutation p = {fmt_p(test['p_perm'])}")
+    return (f"The difference ({stats}) favoured {who} and was "
+            + ("reliable." if reliable else "not reliable."))
+
+
+def make_paper_text(table, stats, tests, args):
+    n = {c: sum(1 for r in table if r["condition"] == c) for c in CONDITIONS}
+    az, at = stats[("accuracy", "zero-text")], stats[("accuracy", "text-control")]
+    rz, rt_ = stats[("rt_mean", "zero-text")], stats[("rt_mean", "text-control")]
+    ta, tr = tests["accuracy"], tests["rt_mean"]
+    task = TASKS.get(args.language, TASKS["en"])
+    per = sorted({r["n_trials"] for r in table})
+    questions = str(per[0]) if len(per) == 1 else f"{per[0]} to {per[-1]}"
+    dropped = sum(r["rt_dropped"] for r in table)
+    knowledge = (args.knowledge_note + " ") if args.knowledge_note else ""
+
+    def chance_sentence(a, b):
+        above = [LABELS[c] for c, s in (("zero-text", a), ("text-control", b)) if s["mean"] > CHANCE]
+        if len(above) == 2:
+            return "Both group means were above the 50% chance level."
+        if len(above) == 1:
+            return f"Only the {above[0]} mean was above the 50% chance level."
+        return "Neither group mean was above the 50% chance level."
+
+    lines = [
+        "# V. Results (paper-ready draft)", "",
+        "> Written by `analysis/analyze_pilot.py`; every number comes from the data. Edit freely, but "
+        "rerunning the script overwrites this file.", "",
+        "## A. Participants and measures", "",
+        f"{sum(n.values())} classmates took part ({n['zero-text']} Zero-Text, {n['text-control']} Text-Control), "
+        f"assigned alternately in the order they arrived. {knowledge}Each answered {questions} two-choice questions. "
+        "Listening Accuracy is the percentage of questions answered correctly (chance = 50%). Response Time is the "
+        "time from the start of the spoken word to the answer, averaged over a participant's correct answers; "
+        f"{dropped} answer{'s' if dropped != 1 else ''} slower than {args.max_rt / 1000:.0f} s "
+        f"{'were' if dropped != 1 else 'was'} excluded. Each participant contributes one value per measure.", "",
+        "## B. Listening Accuracy", "",
+        f"Mean Listening Accuracy was {fmt(az['mean'])}% (SD = {fmt(az['sd'])}) in the Zero-Text group and "
+        f"{fmt(at['mean'])}% (SD = {fmt(at['sd'])}) in the Text-Control group (Table I, Fig. 1a). "
+        f"{chance_sentence(az, at)} "
+        + contrast(ta, True, "percentage points", 1), "",
+        "## C. Response Time", "",
+        f"On correct answers, mean Response Time was {fmt(rz['mean'], 0)} ms (SD = {fmt(rz['sd'], 0)}) in the "
+        f"Zero-Text group and {fmt(rt_['mean'], 0)} ms (SD = {fmt(rt_['sd'], 0)}) in the Text-Control group "
+        "(Table I, Fig. 1b). " + contrast(tr, False, "ms", 0), "",
+        "## D. Summary", "",
+        "This pilot compared two versions of the same lesson, with and without written words. Neither measure "
+        f"differed reliably between conditions with {sum(n.values())} participants, and the confidence intervals "
+        "are wide, so the pilot does not show that either version is better. It shows that the procedure and "
+        "measures work and gives effect-size estimates "
+        f"(accuracy d = {signed(ta['d'], 2)}, response time d = {signed(tr['d'], 2)}; Zero-Text {MINUS} Text-Control) "
+        "for planning a larger study.", "",
+        "## E. Limitations", "",
+    ]
+    lines += [l.replace("{KNOWLEDGE}", args.knowledge_note or
+                        "[State whether any participant knew Hokkien, Mandarin or another tonal language.]")
+              for l in task["limitations"]]
+    lines += [
+        "- Small, non-random sample of classmates; no pre-test of listening ability.", "",
+        "## Table I", "",
+        "**TABLE I. LISTENING ACCURACY AND RESPONSE TIME BY CONDITION "
+        f"(MEAN \u00b1 SD; n = {n['zero-text']} ZERO-TEXT, n = {n['text-control']} TEXT-CONTROL)**", "",
+        "| Measure | Zero-Text | Text-Control | Difference (Zero-Text \u2212 Text-Control) [95% CI] | p |",
+        "|---|---:|---:|---:|---:|",
+        f"| Listening Accuracy (%) | {fmt(az['mean'])} \u00b1 {fmt(az['sd'])} | {fmt(at['mean'])} \u00b1 {fmt(at['sd'])} | "
+        f"{signed(ta['diff'])} [{signed(ta['ci_lo'])}, {signed(ta['ci_hi'])}] | {fmt_p(ta['p_perm'])} |",
+        f"| Response Time (ms) | {fmt(rz['mean'], 0)} \u00b1 {fmt(rz['sd'], 0)} | {fmt(rt_['mean'], 0)} \u00b1 {fmt(rt_['sd'], 0)} | "
+        f"{signed(tr['diff'], 0)} [{signed(tr['ci_lo'], 0)}, {signed(tr['ci_hi'], 0)}] | {fmt_p(tr['p_perm'])} |", "",
+        "*Differences: bootstrap 95% CI (10,000 resamples); p: two-sided permutation test (20,000 shuffles). "
+        "One value per participant.*", "",
+        "## Figure 1 caption", "",
+        "**Fig. 1.** Listening Accuracy (a) and Response Time on correct answers (b) by condition. Bars: group mean; "
+        "whiskers: bootstrap 95% CI; dots: individual participants; dashed line: chance (50%). "
+        "Files: `fig_results_two_panel` (both panels, full page width) or `fig_accuracy` and `fig_response_time` "
+        "(one column each).", "",
+    ]
+    return "\n".join(lines)
+
+
+def make_paper_outputs(table, stats, tests, args):
+    folder = os.path.join(args.out, "paper")
+    os.makedirs(folder, exist_ok=True)
+    make_paper_figures(table, folder)
+    with open(os.path.join(folder, "results_paper.md"), "w", encoding="utf-8") as handle:
+        handle.write(make_paper_text(table, stats, tests, args))
 
 
 # ------------------------------------------------------------------ main
@@ -385,6 +571,7 @@ def main():
                         help="listening trials needed to count a session (default: 12 for nan, 3 for en)")
     parser.add_argument("--max-rt", type=float, default=15000, help="slowest response (ms) kept for Response Time")
     parser.add_argument("--all-sessions", action="store_true", help="pool every session of a participant")
+    parser.add_argument("--knowledge-note", help="one sentence for the Limitations, e.g. who knew Hokkien or a tonal language")
     args = parser.parse_args()
 
     paths = sorted({p for pattern in args.csv for p in glob.glob(pattern)})
@@ -438,6 +625,7 @@ def main():
         handle.write("\n---\n\n" + tables_md)
         handle.write(f"\n*Generated {datetime.now():%Y-%m-%d %H:%M} from {len(paths)} file(s).*\n")
 
+    make_paper_outputs(table, stats, tests, args)
     print(tables_md)
     for w in dict.fromkeys(warnings):
         print("NOTE:", w)
