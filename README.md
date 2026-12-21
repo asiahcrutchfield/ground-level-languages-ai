@@ -142,10 +142,10 @@ To validate zero-text acquisition across varying resource levels (see [`design_b
 2. **Tier 2 — Low-Resource / Non-Standardized Scripts (Taiwanese Hokkien / Tâi-gî):** Validate tone sandhi parsing and orthography independence without relying on standardized text.
 3. **Tier 3 — Unwritten / Oral-Only Languages (e.g., Ainu, Tatar, regional dialects):** Rapidly build functional audio-visual modules directly from native speaker recordings and universal imagery without commercial text datasets.
 
-### Upcoming Milestones
+### Research progress and upcoming milestones
 
 - **Competitor Synthesis ([`research/competitors/competitors.md`](research/competitors/competitors.md)):** Benchmarking 7 language tools (Duolingo, The Mimic Method, Drops, Finding Your Mandarin Voice, Mandarin Companion, ELSA Speak, Pimsleur) across Marketing, Design, Text Reliance, Ear Training, Teaching Approach, and Scalability.
-- **Experimental A/B Pilot (`Zero-Text` vs. `Text-Control`):** Adding an experimental toggle to measure whether the zero-text approach improves auditory recognition speed (`ms`) and minimal-pair accuracy compared to a text-labeled control.
+- **Experimental A/B Pilot (`Zero-Text` vs. `Text-Control`):** The Taiwanese Hokkien pilot included 12 classmates. Neither listening accuracy nor response time differed reliably between conditions. See the [pilot methodology and results](research/pilot_results.md) and [paper-ready Table I and figures](analysis/output/paper/results_paper.md).
 - **Mobile-First UI Redesign:** Adapting the botanical 7-stage interface for touch-first mobile screens.
 - **Backend Acoustic Diagnostics Roadmap:** Moving from the client-side 28-peak envelope proxy toward server-side `MMS_FA` sub-word error localization, GOP scoring, and `TorchCREPE` learner pitch comparison.
 
