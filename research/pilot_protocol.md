@@ -1,6 +1,6 @@
 # Pilot Test Protocol: Zero-Text vs Text-Control
 
-**Owner:** Aziz · **Measures:** Listening Accuracy (%) and Response Time (ms)
+ **Measures:** Listening Accuracy (%) and Response Time (ms)
 
 ## Hokkien pilot (use this one)
 The team chose Taiwanese Hokkien, a language classmates are unlikely to know. It runs on its own page, `pilot.html`, which leads each person straight through:
