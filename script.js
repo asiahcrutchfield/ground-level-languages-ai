@@ -1348,7 +1348,11 @@ function showStoryScene(sceneIdx, narrate = true) {
 /* ============================================================
    11. ASSESSMENT & DIAGNOSTIC FLOW
    ============================================================ */
-const stageNavDots           = Array.from(document.querySelectorAll('.stage-nav-dot, .testing-nav-dot'));
+const outerStageNavDots        = Array.from(document.querySelectorAll('#testing-nav .testing-nav-dot, #lesson-nav .stage-nav-dot'));
+const assessmentNavDots      = Array.from(document.querySelectorAll('.assessment-testing-nav .testing-nav-dot'));
+const reviewNavDots          = Array.from(document.querySelectorAll('.review-testing-nav .testing-nav-dot'));
+const ASSESSMENT_SUB_STAGES  = ['speaking-test', 'listening-test'];
+const REVIEW_SUB_PANELS      = ['speaking-test-review', 'listening-test-review'];
 const listeningStage         = document.getElementById('listening-test');
 const listeningPrompt        = listeningStage?.querySelector('.listening-question');
 const listeningChoices       = listeningStage ? Array.from(listeningStage.querySelectorAll('.listening-choice')) : [];
@@ -1507,15 +1511,29 @@ function updateStageDots() {
     ? resultsReturnStageId
     : STAGE_IDS[currentStageIdx];
   const effectiveIdx = STAGE_IDS.indexOf(currentStageId);
-  stageNavDots.forEach((dot) => {
+
+  outerStageNavDots.forEach((dot) => {
     const targetId = dot.dataset.target;
     const targetIdx = STAGE_IDS.indexOf(targetId);
-    const isReviewChoice = ['speaking-test-review', 'listening-test-review'].includes(targetId);
-    const active = isReviewChoice
-      ? currentStageId === 'review-stage' && activeReviewPanelId === targetId
-      : targetId === currentStageId;
+    const active = targetId === currentStageId;
     dot.classList.toggle('active', active);
-    dot.classList.toggle('completed', !isReviewChoice && targetIdx >= 0 && targetIdx < effectiveIdx);
+    dot.classList.toggle('completed', targetIdx >= 0 && targetIdx < effectiveIdx);
+    dot.setAttribute('aria-current', active ? 'step' : 'false');
+  });
+
+  assessmentNavDots.forEach((dot) => {
+    const targetId = dot.dataset.target;
+    const active = ASSESSMENT_SUB_STAGES.includes(currentStageId) && targetId === currentStageId;
+    dot.classList.toggle('active', active);
+    dot.classList.remove('completed');
+    dot.setAttribute('aria-current', active ? 'step' : 'false');
+  });
+
+  reviewNavDots.forEach((dot) => {
+    const targetId = dot.dataset.target;
+    const active = currentStageId === 'review-stage' && activeReviewPanelId === targetId;
+    dot.classList.toggle('active', active);
+    dot.classList.remove('completed');
     dot.setAttribute('aria-current', active ? 'step' : 'false');
   });
 }
@@ -2022,8 +2040,31 @@ function setupListeningEvents() {
 }
 
 function setupStageNavigation() {
-  stageNavDots.forEach((dot) => {
+  const seedPacketStartBtn = document.getElementById('seed-packet-wrapper');
+  if (seedPacketStartBtn) {
+    onActivate(seedPacketStartBtn, () => goToStage('story-preview-stage'));
+  }
+
+  outerStageNavDots.forEach((dot) => {
     onActivate(dot, () => goToStage(dot.dataset.target));
+  });
+
+  assessmentNavDots.forEach((dot) => {
+    onActivate(dot, () => {
+      const targetId = dot.dataset.target;
+      if (ASSESSMENT_SUB_STAGES.includes(targetId) && ASSESSMENT_SUB_STAGES.includes(STAGE_IDS[currentStageIdx])) {
+        goToStage(targetId);
+      }
+    });
+  });
+
+  reviewNavDots.forEach((dot) => {
+    onActivate(dot, () => {
+      const targetId = dot.dataset.target;
+      if (REVIEW_SUB_PANELS.includes(targetId) && STAGE_IDS[currentStageIdx] === 'review-stage') {
+        setActiveReviewPanel(targetId);
+      }
+    });
   });
 
   const nextBtnMap = [
